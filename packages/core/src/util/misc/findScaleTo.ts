@@ -2,6 +2,10 @@ import type { TSize } from '../../typedefs';
 
 /**
  * The smaller of the two scales, so that both sides fit
+ * @requires sourceWidth > 0 && sourceHeight > 0 && width >= 0 && height >= 0
+ * @requires Number.isFinite(sourceWidth) && Number.isFinite(sourceHeight) && Number.isFinite(width) && Number.isFinite(height)
+ * @ensures fits: result <= width / sourceWidth && result <= height / sourceHeight
+ * @ensures touches: result === width / sourceWidth || result === height / sourceHeight
  */
 const fitScale = (
   sourceWidth: number,
@@ -12,6 +16,10 @@ const fitScale = (
 
 /**
  * The larger of the two scales, so that both sides are covered
+ * @requires sourceWidth > 0 && sourceHeight > 0 && width >= 0 && height >= 0
+ * @requires Number.isFinite(sourceWidth) && Number.isFinite(sourceHeight) && Number.isFinite(width) && Number.isFinite(height)
+ * @ensures covers: result >= width / sourceWidth && result >= height / sourceHeight
+ * @ensures touches: result === width / sourceWidth || result === height / sourceHeight
  */
 const coverScale = (
   sourceWidth: number,

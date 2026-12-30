@@ -70,6 +70,9 @@ export const getOrthonormalVector = (
  * @param {Point} a
  * @param {Point} b
  * @returns {number} the magnitude of Z vector
+ * @requires Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(b.x) && Number.isFinite(b.y)
+ * @ensures zero: implies(a.x === 0 && a.y === 0 && Math.abs(b.x) < 1e150 && Math.abs(b.y) < 1e150, result === 0)
+ * @ensures counterclockwise: implies(a.x === 1 && a.y === 0, result === b.y)
  */
 export const crossProduct = (a: Point, b: Point): number =>
   a.x * b.y - a.y * b.x;
@@ -79,6 +82,9 @@ export const crossProduct = (a: Point, b: Point): number =>
  * @param {Point} a
  * @param {Point} b
  * @returns {number}
+ * @requires Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(b.x) && Number.isFinite(b.y)
+ * @ensures axis: implies(a.x === 1 && a.y === 0, result === b.x)
+ * @ensures perpendicular: implies(a.x === -b.y && a.y === b.x && Math.abs(a.x) < 1e150 && Math.abs(a.y) < 1e150, result === 0)
  */
 export const dotProduct = (a: Point, b: Point): number => a.x * b.x + a.y * b.y;
 

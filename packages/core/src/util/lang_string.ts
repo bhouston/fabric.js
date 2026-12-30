@@ -7,6 +7,7 @@ import { getFabricWindow } from '../env';
  * and other letters stay untouched, if false first letter is capitalized
  * and other letters are converted to lowercase.
  * @return {string} Capitalized version of a string
+ * @ensures empty: string !== '' || result === ''
  */
 export const capitalize = (string: string, firstLetterOnly = false): string =>
   `${string.charAt(0).toUpperCase()}${

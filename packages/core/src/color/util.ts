@@ -5,6 +5,9 @@ import type { TRGBAColorSource } from './typedefs';
  * @param {number} q
  * @param {number} t
  * @return {number}
+ * @requires p >= 0 && p <= q && q <= 1 && t >= -1 && t <= 2
+ * @ensures middle: !(t >= 0.2 && t < 0.5) || result === q
+ * @ensures low: !(t >= 0.7 && t <= 1) || result === p
  */
 export const hue2rgb = (p: number, q: number, t: number): number => {
   if (t < 0) {

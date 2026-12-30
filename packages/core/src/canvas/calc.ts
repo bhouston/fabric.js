@@ -4,6 +4,7 @@
 
 /**
  * Whether a transform keeps the center of the object, from the settings and the state of the modifier key
+ * @ensures toggled: result === (centered !== modifierKeyPressed)
  */
 export function centersTransform(
   centered: boolean,
@@ -14,6 +15,7 @@ export function centersTransform(
 
 /**
  * Whether an action scales or resizes the object
+ * @ensures known: result === (action === 'scale' || action === 'scaleX' || action === 'scaleY' || action === 'resizing')
  */
 export function isScalingAction(action: string): boolean {
   return (
@@ -26,6 +28,8 @@ export function isScalingAction(action: string): boolean {
 
 /**
  * The size of the canvas that finds the pixels around the pointer
+ * @requires tolerance >= 0 && tolerance <= 10000 && retina >= 1 && retina <= 10
+ * @ensures whole: Number.isInteger(result) && result >= 1
  */
 export function pixelFindSize(tolerance: number, retina: number): number {
   return Math.ceil((tolerance * 2 + 1) * retina);
@@ -33,6 +37,9 @@ export function pixelFindSize(tolerance: number, retina: number): number {
 
 /**
  * Whether the selection box has room for its border
+ * @requires !Number.isNaN(width) && !Number.isNaN(height)
+ * @ensures none: lineWidth !== 0 || !result
+ * @ensures fits: !result || (width >= lineWidth && height >= lineWidth)
  */
 export function selectionHasBorder(
   lineWidth: number,

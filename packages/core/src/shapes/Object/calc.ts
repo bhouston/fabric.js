@@ -4,6 +4,11 @@
 
 /**
  * The scale of an object, at least the smallest allowed scale in both directions
+ * @requires minScale >= 0 && minScale < Infinity && !Number.isNaN(value)
+ * @ensures limit: Math.abs(result) >= minScale
+ * @ensures nonZero: result !== 0
+ * @ensures kept: value === 0 || Math.abs(value) < minScale || result === value
+ * @ensures negative: !(value < 0) || result < 0
  */
 export function constrainScale(value: number, minScale: number): number {
   if (Math.abs(value) < minScale) {
@@ -14,6 +19,9 @@ export function constrainScale(value: number, minScale: number): number {
 
 /**
  * Whether the size of the cache canvas is allowed
+ * @requires width >= 0 && width <= 1000000 && height >= 0 && height <= 1000000
+ * @ensures sides: !result || (width <= max && height <= max)
+ * @ensures area: !result || width * height <= limit
  */
 export function fitsCache(
   width: number,
@@ -26,6 +34,9 @@ export function fitsCache(
 
 /**
  * The size of one side of the cache canvas, with its smallest size
+ * @requires !Number.isNaN(size) && !Number.isNaN(min)
+ * @ensures atLeast: result >= min
+ * @ensures kept: size < min || result === size
  */
 export function atLeastSize(size: number, min: number): number {
   return size < min ? min : size;
@@ -33,6 +44,8 @@ export function atLeastSize(size: number, min: number): number {
 
 /**
  * The position of the center of the object on its cache canvas. The drawing starts at a whole pixel
+ * @requires canvasSize >= 1 && canvasSize <= 100000 && halfSize >= 0 && halfSize <= 100000
+ * @ensures near: Math.abs(result - canvasSize / 2) <= 0.51
  */
 export function cacheTranslation(canvasSize: number, halfSize: number): number {
   return Math.round(canvasSize / 2 - halfSize) + halfSize;
@@ -40,6 +53,9 @@ export function cacheTranslation(canvasSize: number, halfSize: number): number {
 
 /**
  * The next whole number of pixels for a size, with room for smooth edges
+ * @requires size >= 0 && size <= 1000000
+ * @ensures whole: Number.isInteger(result)
+ * @ensures room: result >= size + 2
  */
 export function cacheSize(size: number): number {
   return Math.ceil(size + 2);
