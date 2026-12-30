@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/vibrance';
+import { averageOf, saturationChange, vibranceAmount } from './calc';
 
 export type VibranceOwnProps = {
   vibrance: number;
@@ -53,11 +54,11 @@ export class Vibrance extends BaseFilter<'Vibrance', VibranceOwnProps> {
       const g = data[i + 1];
       const b = data[i + 2];
       const max = Math.max(r, g, b);
-      const avg = (r + g + b) / 3;
-      const amt = ((Math.abs(max - avg) * 2) / 255) * adjust;
-      data[i] += max === r ? 0 : (max - r) * amt;
-      data[i + 1] += max === g ? 0 : (max - g) * amt;
-      data[i + 2] += max === b ? 0 : (max - b) * amt;
+      const avg = averageOf(r, g, b);
+      const amt = vibranceAmount(max, avg, adjust);
+      data[i] += saturationChange(r, max, amt);
+      data[i + 1] += saturationChange(g, max, amt);
+      data[i + 2] += saturationChange(b, max, amt);
     }
   }
 

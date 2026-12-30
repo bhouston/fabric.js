@@ -11,21 +11,18 @@ export interface XY {
  * Adaptation of work of Kevin Lindsey(kevin@kevlindev.com)
  */
 export class Point implements XY {
-  declare x: number;
+  x: number = 0;
 
-  declare y: number;
+  y: number = 0;
 
   constructor();
   constructor(x: number, y: number);
   constructor(point?: XY);
   constructor(arg0: number | XY = 0, y = 0) {
-    if (typeof arg0 === 'object') {
-      this.x = arg0.x;
-      this.y = arg0.y;
-    } else {
-      this.x = arg0;
-      this.y = y;
-    }
+    const px: number = typeof arg0 === 'object' ? arg0.x : arg0;
+    const py: number = typeof arg0 === 'object' ? arg0.y : y;
+    this.x = px;
+    this.y = py;
   }
 
   /**
@@ -60,7 +57,7 @@ export class Point implements XY {
 
   /**
    * Adds value to this point
-   * @param {Number} scalar
+   * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
    */
@@ -102,7 +99,7 @@ export class Point implements XY {
 
   /**
    * Subtracts value from this point
-   * @param {Number} scalar
+   * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
    */
@@ -132,7 +129,7 @@ export class Point implements XY {
 
   /**
    * Multiplies this point by a value
-   * @param {Number} scalar
+   * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
    */
@@ -162,7 +159,7 @@ export class Point implements XY {
 
   /**
    * Divides this point by a value
-   * @param {Number} scalar
+   * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
    */
@@ -175,7 +172,7 @@ export class Point implements XY {
   /**
    * Returns true if this point is equal to another one
    * @param {XY} that
-   * @return {Boolean}
+   * @return {boolean}
    */
   eq(that: XY): boolean {
     return this.x === that.x && this.y === that.y;
@@ -184,7 +181,7 @@ export class Point implements XY {
   /**
    * Returns true if this point is less than another one
    * @param {XY} that
-   * @return {Boolean}
+   * @return {boolean}
    */
   lt(that: XY): boolean {
     return this.x < that.x && this.y < that.y;
@@ -193,7 +190,7 @@ export class Point implements XY {
   /**
    * Returns true if this point is less than or equal to another one
    * @param {XY} that
-   * @return {Boolean}
+   * @return {boolean}
    */
   lte(that: XY): boolean {
     return this.x <= that.x && this.y <= that.y;
@@ -203,7 +200,7 @@ export class Point implements XY {
 
    * Returns true if this point is greater another one
    * @param {XY} that
-   * @return {Boolean}
+   * @return {boolean}
    */
   gt(that: XY): boolean {
     return this.x > that.x && this.y > that.y;
@@ -212,7 +209,7 @@ export class Point implements XY {
   /**
    * Returns true if this point is greater than or equal to another one
    * @param {XY} that
-   * @return {Boolean}
+   * @return {boolean}
    */
   gte(that: XY): boolean {
     return this.x >= that.x && this.y >= that.y;
@@ -235,12 +232,13 @@ export class Point implements XY {
   /**
    * Returns distance from this point and another one
    * @param {XY} that
-   * @return {Number}
+   * @return {number}
    */
   distanceFrom(that: XY): number {
     const dx = this.x - that.x;
     const dy = this.y - that.y;
-    return Math.sqrt(dx * dx + dy * dy);
+    const sum = dx * dx + dy * dy;
+    return Math.sqrt(sum);
   }
 
   /**
@@ -280,8 +278,8 @@ export class Point implements XY {
 
   /**
    * Sets x/y of this point
-   * @param {Number} x
-   * @param {Number} y
+   * @param {number} x
+   * @param {number} y
    */
   setXY(x: number, y: number) {
     this.x = x;
@@ -291,7 +289,7 @@ export class Point implements XY {
 
   /**
    * Sets x of this point
-   * @param {Number} x
+   * @param {number} x
    */
   setX(x: number) {
     this.x = x;
@@ -300,7 +298,7 @@ export class Point implements XY {
 
   /**
    * Sets y of this point
-   * @param {Number} y
+   * @param {number} y
    */
   setY(y: number) {
     this.y = y;

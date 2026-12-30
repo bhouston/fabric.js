@@ -50,9 +50,9 @@ import {
   textDefaultValues,
   textLayoutProperties,
   JUSTIFY,
-  JUSTIFY_CENTER,
-  JUSTIFY_LEFT,
-  JUSTIFY_RIGHT,
+  type JUSTIFY_CENTER,
+  type JUSTIFY_LEFT,
+  type JUSTIFY_RIGHT,
   TEXT_DECORATION_COLOR,
   TEXT_DECORATION_THICKNESS,
 } from './constants';
@@ -62,6 +62,16 @@ import type { Gradient } from '../../gradient/Gradient';
 import type { Pattern } from '../../Pattern';
 import type { CSSRules } from '../../parser/typedefs';
 import { normalizeWs } from '../../util/internals/normalizeWhiteSpace';
+import {
+  boxLeft,
+  charSpacingWidth,
+  decorationAligner,
+  decorationSize,
+  justifiedSpace,
+  lineOffset,
+  startOnPath,
+  textStart,
+} from './calc';
 
 let measuringContext: CanvasRenderingContext2D | null;
 let measuringContextDocument: Document | null;
@@ -557,7 +567,11 @@ export class FabricText<
         (spaces = this.textLines[i].match(this._reSpacesAndTabs))
       ) {
         numberOfSpaces = spaces.length;
-        diffSpace = (this.width - currentLineWidth) / numberOfSpaces;
+        diffSpace = justifiedSpace(
+          this.width,
+          currentLineWidth,
+          numberOfSpaces,
+        );
         for (let j = 0; j <= line.length; j++) {
           charBound = this.__charBounds[i][j];
           if (this._reSpaceAndTab.test(line[j])) {
@@ -823,10 +837,12 @@ export class FabricText<
         } else if (currentColor === lastColor) {
           boxWidth += charBox.kernedWidth;
         } else {
-          drawStart = leftOffset + lineLeftOffset + boxStart;
-          if (this.direction === RTL) {
-            drawStart = this.width - drawStart - boxWidth;
-          }
+          drawStart = boxLeft(
+            leftOffset + lineLeftOffset + boxStart,
+            boxWidth,
+            this.width,
+            this.direction === RTL,
+          );
           ctx.fillStyle = lastColor;
           lastColor &&
             ctx.fillRect(drawStart, lineTopOffset, boxWidth, bgHeight);
@@ -838,10 +854,12 @@ export class FabricText<
       if (currentColor && !this.path) {
         // the line width doesn't include the char spacing after the last char
         boxWidth -= charSpacing;
-        drawStart = leftOffset + lineLeftOffset + boxStart;
-        if (this.direction === RTL) {
-          drawStart = this.width - drawStart - boxWidth;
-        }
+        drawStart = boxLeft(
+          leftOffset + lineLeftOffset + boxStart,
+          boxWidth,
+          this.width,
+          this.direction === RTL,
+        );
         ctx.fillStyle = currentColor;
         ctx.fillRect(drawStart, lineTopOffset, boxWidth, bgHeight);
       }
@@ -981,21 +999,15 @@ export class FabricText<
       deltaY: 0,
     };
     if (path && path.segmentsInfo) {
-      let positionInPath = 0;
       const totalPathLength =
         path.segmentsInfo[path.segmentsInfo.length - 1].length;
-      switch (this.textAlign) {
-        case LEFT:
-          positionInPath = reverse ? totalPathLength - width : 0;
-          break;
-        case CENTER:
-          positionInPath = (totalPathLength - width) / 2;
-          break;
-        case RIGHT:
-          positionInPath = reverse ? 0 : totalPathLength - width;
-          break;
-        //todo - add support for justify
-      }
+      // todo - add support for justify
+      let positionInPath = startOnPath(
+        this.textAlign,
+        reverse,
+        totalPathLength,
+        width,
+      );
       positionInPath += this.pathStartOffset * (reverse ? -1 : 1);
       for (
         let i = reverse ? llength - 1 : 0;
@@ -1130,7 +1142,7 @@ export class FabricText<
    * @return {Number} Left offset
    */
   _getLeftOffset(): number {
-    return this.direction === LTR ? -this.width / 2 : this.width / 2;
+    return textStart(this.width, this.direction === LTR);
   }
 
   /**
@@ -1531,42 +1543,12 @@ export class FabricText<
    * @return {Number} Line left offset
    */
   _getLineLeftOffset(lineIndex: number): number {
-    const lineWidth = this.getLineWidth(lineIndex);
-    const lineDiff = this.width - lineWidth;
-    const textAlign = this.textAlign;
-    const direction = this.direction;
-    const isEndOfWrapping = this.isEndOfWrapping(lineIndex);
-    let leftOffset = 0;
-    if (
-      textAlign === JUSTIFY ||
-      (textAlign === JUSTIFY_CENTER && !isEndOfWrapping) ||
-      (textAlign === JUSTIFY_RIGHT && !isEndOfWrapping) ||
-      (textAlign === JUSTIFY_LEFT && !isEndOfWrapping)
-    ) {
-      return 0;
-    }
-    if (textAlign === CENTER) {
-      leftOffset = lineDiff / 2;
-    }
-    if (textAlign === RIGHT) {
-      leftOffset = lineDiff;
-    }
-    if (textAlign === JUSTIFY_CENTER) {
-      leftOffset = lineDiff / 2;
-    }
-    if (textAlign === JUSTIFY_RIGHT) {
-      leftOffset = lineDiff;
-    }
-    if (direction === RTL) {
-      if (textAlign === RIGHT || textAlign === JUSTIFY_RIGHT) {
-        leftOffset = 0;
-      } else if (textAlign === LEFT || textAlign === JUSTIFY_LEFT) {
-        leftOffset = -lineDiff;
-      } else if (textAlign === CENTER || textAlign === JUSTIFY_CENTER) {
-        leftOffset = -lineDiff / 2;
-      }
-    }
-    return leftOffset;
+    return lineOffset(
+      this.textAlign,
+      this.direction === RTL,
+      this.isEndOfWrapping(lineIndex),
+      this.width - this.getLineWidth(lineIndex),
+    );
   }
 
   /**
@@ -1597,10 +1579,7 @@ export class FabricText<
   }
 
   _getWidthOfCharSpacing() {
-    if (this.charSpacing !== 0) {
-      return (this.fontSize * this.charSpacing) / 1000;
-    }
-    return 0;
+    return charSpacingWidth(this.fontSize, this.charSpacing);
   }
 
   /**
@@ -1634,8 +1613,7 @@ export class FabricText<
     const leftOffset = this._getLeftOffset();
     const path = this.path;
     const charSpacing = this._getWidthOfCharSpacing();
-    const offsetAligner =
-      type === 'linethrough' ? 0.5 : type === 'overline' ? 1 : 0;
+    const offsetAligner = decorationAligner(type);
     const offsetY = this.offsets[type];
     for (let i = 0, len = this._textLines.length; i < len; i++) {
       const heightOfLine = this.getHeightOfLine(i);
@@ -1678,7 +1656,7 @@ export class FabricText<
         const currentSize = this.getHeightOfChar(i, j);
         const currentDy = this.getValueOfPropertyAt(i, j, 'deltaY');
         if (path && currentDecoration && currentFill) {
-          const finalTickness = (this.fontSize * currentTickness) / 1000;
+          const finalTickness = decorationSize(this.fontSize, currentTickness);
           ctx.save();
           // bug? verify currentDecorationColor is a valid fill here.
           ctx.fillStyle = currentDecorationColor as string;
@@ -1700,11 +1678,13 @@ export class FabricText<
             currentDy !== dy) &&
           boxWidth > 0
         ) {
-          const finalTickness = (this.fontSize * lastTickness) / 1000;
-          let drawStart = leftOffset + lineLeftOffset + boxStart;
-          if (this.direction === RTL) {
-            drawStart = this.width - drawStart - boxWidth;
-          }
+          const finalTickness = decorationSize(this.fontSize, lastTickness);
+          const drawStart = boxLeft(
+            leftOffset + lineLeftOffset + boxStart,
+            boxWidth,
+            this.width,
+            this.direction === RTL,
+          );
           if (lastDecoration && lastDecorationColor && lastTickness) {
             // bug? verify lastDecorationColor is a valid fill here.
             ctx.fillStyle = lastDecorationColor as string;
@@ -1727,12 +1707,14 @@ export class FabricText<
           boxWidth += charBox.kernedWidth;
         }
       }
-      let drawStart = leftOffset + lineLeftOffset + boxStart;
-      if (this.direction === RTL) {
-        drawStart = this.width - drawStart - boxWidth;
-      }
+      const drawStart = boxLeft(
+        leftOffset + lineLeftOffset + boxStart,
+        boxWidth,
+        this.width,
+        this.direction === RTL,
+      );
       ctx.fillStyle = currentDecorationColor as string;
-      const finalTickness = (this.fontSize * currentTickness) / 1000;
+      const finalTickness = decorationSize(this.fontSize, currentTickness);
       currentDecoration &&
         currentDecorationColor &&
         currentTickness &&

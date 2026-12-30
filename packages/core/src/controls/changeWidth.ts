@@ -4,6 +4,7 @@ import { resolveOrigin } from '../util/misc/resolveOrigin';
 import { getLocalPoint, isTransformCentered } from './util';
 import { wrapWithFireEvent } from './wrapWithFireEvent';
 import { wrapWithFixedAnchor } from './wrapWithFixedAnchor';
+import { canResize, resizedDimension, strokePaddingOf } from './calc';
 
 export const changeObjectDimensionGen =
   (
@@ -23,20 +24,20 @@ export const changeObjectDimensionGen =
     const localPointValue = localPoint[xorY];
     //  make sure the control changes width ONLY from it's side of target
     const originValue = resolveOrigin(transform[origin]);
-    if (
-      originValue === 0 ||
-      (originValue > 0 && localPointValue < 0) ||
-      (originValue < 0 && localPointValue > 0)
-    ) {
+    if (canResize(originValue, localPointValue)) {
       const { target } = transform;
-      const strokePadding =
-        target.strokeWidth / (target.strokeUniform ? target[scale] : 1);
+      const strokePadding = strokePaddingOf(
+        target.strokeWidth,
+        target.strokeUniform,
+        target[scale],
+      );
       const multiplier = isTransformCentered(transform) ? 2 : 1;
       const oldWidth = target[dimension];
-      const newWidth =
-        Math.abs((localPointValue * multiplier) / target[scale]) -
-        strokePadding;
-      target.set(dimension, Math.max(newWidth, 1));
+      const newWidth = resizedDimension(
+        Math.abs((localPointValue * multiplier) / target[scale]),
+        strokePadding,
+      );
+      target.set(dimension, newWidth);
       //  check against actual target width in case `newWidth` was rejected
       return oldWidth !== target[dimension];
     }

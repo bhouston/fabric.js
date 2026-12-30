@@ -1,10 +1,34 @@
 import { iMatrix } from '../../constants';
 import type { XY } from '../../Point';
 import { Point } from '../../Point';
-import type { TDegree, TRadian, TMat2D } from '../../typedefs';
+import type { TDegree, TMat2D } from '../../typedefs';
 import { cos } from './cos';
 import { degreesToRadians, radiansToDegrees } from './radiansDegreesConversion';
 import { sin } from './sin';
+
+import {
+  isIdentityMatrix,
+  multiplyTransformMatrices,
+  calcPlaneRotation,
+  createTranslateMatrix,
+  createScaleMatrix,
+  createSkewXMatrix,
+  createSkewYMatrix,
+} from './matrixCalc';
+
+export {
+  isIdentityMatrix,
+  multiplyTransformMatrices,
+  calcPlaneRotation,
+  calcPlaneZoom,
+  calcPlaneScaleY,
+  createTranslateMatrix,
+  createScaleMatrix,
+  angleToSkew,
+  skewToAngle,
+  createSkewXMatrix,
+  createSkewYMatrix,
+} from './matrixCalc';
 
 export type TRotateMatrixArgs = {
   angle?: TDegree;
@@ -31,9 +55,6 @@ export type TComposeMatrixArgs = TTranslateMatrixArgs &
 export type TQrDecomposeOut = Required<
   Omit<TComposeMatrixArgs, 'flipX' | 'flipY'>
 >;
-
-export const isIdentityMatrix = (mat: TMat2D) =>
-  mat.every((value, index) => value === iMatrix[index]);
 
 /**
  * Apply transform t to point p
@@ -64,27 +85,6 @@ export const invertTransform = (t: TMat2D): TMat2D => {
 };
 
 /**
- * Multiply matrix A by matrix B to nest transformations
- * @param  {TMat2D} a First transformMatrix
- * @param  {TMat2D} b Second transformMatrix
- * @param  {Boolean} is2x2 flag to multiply matrices as 2x2 matrices
- * @return {TMat2D} The product of the two transform matrices
- */
-export const multiplyTransformMatrices = (
-  a: TMat2D,
-  b: TMat2D,
-  is2x2?: boolean,
-): TMat2D =>
-  [
-    a[0] * b[0] + a[2] * b[1],
-    a[1] * b[0] + a[3] * b[1],
-    a[0] * b[2] + a[2] * b[3],
-    a[1] * b[2] + a[3] * b[3],
-    is2x2 ? 0 : a[0] * b[4] + a[2] * b[5] + a[4],
-    is2x2 ? 0 : a[1] * b[4] + a[3] * b[5] + a[5],
-  ] as TMat2D;
-
-/**
  * Multiplies the matrices array such that a matrix defines the plane for the rest of the matrices **after** it
  *
  * `multiplyTransformMatrixArray([A, B, C, D])` is equivalent to `A(B(C(D)))`
@@ -104,25 +104,6 @@ export const multiplyTransformMatrixArray = (
         : curr || product,
     undefined as unknown as TMat2D,
   ) || iMatrix.concat();
-
-export const calcPlaneRotation = ([a, b]: TMat2D) =>
-  Math.atan2(b, a) as TRadian;
-
-/**
- * Returns the uniform scale (zoom) magnitude of a 2D affine matrix,
- * computed as the length of the image of the unit X basis vector.
- */
-export const calcPlaneZoom = ([a, b]: TMat2D) => Math.sqrt(a * a + b * b);
-
-/**
- * Returns the Y-axis scale magnitude of a 2D affine matrix,
- * computed as the length of the image of the unit Y basis vector.
- * We do not support non uniform zooming on the viewport but to make things work
- * we need to have a function that can return the value on Y axis.
- * Bug reports and features will be planned with zoom being just a number
- * that is the same for both axis
- */
-export const calcPlaneScaleY = ([, , c, d]: TMat2D) => Math.sqrt(c * c + d * d);
 
 /**
  * Decomposes standard 2x3 matrix into transform components
@@ -145,29 +126,6 @@ export const qrDecompose = (a: TMat2D): TQrDecomposeOut => {
     translateY: a[5] || 0,
   };
 };
-
-/**
- * Generate a translation matrix
- *
- * A translation matrix in the form of
- * [ 1 0 x ]
- * [ 0 1 y ]
- * [ 0 0 1 ]
- *
- * See {@link https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/transform#translate} for more details
- *
- * @param {number} x translation on X axis
- * @param {number} [y] translation on Y axis
- * @returns {TMat2D} matrix
- */
-export const createTranslateMatrix = (x: number, y = 0): TMat2D => [
-  1,
-  0,
-  0,
-  1,
-  x,
-  y,
-];
 
 /**
  * Generate a rotation matrix around around a point (x,y), defaulting to (0,0)
@@ -198,79 +156,6 @@ export function createRotateMatrix(
     y - (sinValue * x + cosValue * y),
   ];
 }
-
-/**
- * Generate a scale matrix around the point (0,0)
- *
- * A matrix in the form of
- * [x 0 0]
- * [0 y 0]
- * [0 0 1]
- *
- * {@link https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/transform#scale}
- *
- * @param {number} x scale on X axis
- * @param {number} [y] scale on Y axis
- * @returns {TMat2D} matrix
- */
-export const createScaleMatrix = (x: number, y: number = x): TMat2D => [
-  x,
-  0,
-  0,
-  y,
-  0,
-  0,
-];
-
-export const angleToSkew = (angle: TDegree) =>
-  Math.tan(degreesToRadians(angle));
-
-export const skewToAngle = (value: TRadian) =>
-  radiansToDegrees(Math.atan(value));
-
-/**
- * Generate a skew matrix for the X axis
- *
- * A matrix in the form of
- * [1 x 0]
- * [0 1 0]
- * [0 0 1]
- *
- * {@link https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/transform#skewx}
- *
- * @param {TDegree} skewValue translation on X axis
- * @returns {TMat2D} matrix
- */
-export const createSkewXMatrix = (skewValue: TDegree): TMat2D => [
-  1,
-  0,
-  angleToSkew(skewValue),
-  1,
-  0,
-  0,
-];
-
-/**
- * Generate a skew matrix for the Y axis
- *
- * A matrix in the form of
- * [1 0 0]
- * [y 1 0]
- * [0 0 1]
- *
- * {@link https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/transform#skewy}
- *
- * @param {TDegree} skewValue translation on Y axis
- * @returns {TMat2D} matrix
- */
-export const createSkewYMatrix = (skewValue: TDegree): TMat2D => [
-  1,
-  angleToSkew(skewValue),
-  0,
-  1,
-  0,
-  0,
-];
 
 /**
  * Returns a transform matrix starting from an object of the same kind of

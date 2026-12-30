@@ -7,6 +7,7 @@ import { radiansToDegrees } from '../util/misc/radiansDegreesConversion';
 import { isLocked, NOT_ALLOWED_CURSOR } from './util';
 import { wrapWithFireEvent } from './wrapWithFireEvent';
 import { wrapWithFixedAnchor } from './wrapWithFixedAnchor';
+import { snapToAngle } from './calc';
 
 /**
  * Find the correct style for the control that is used for rotation.
@@ -56,14 +57,7 @@ const rotateObjectWithSnapping: TransformActionHandler = (
   if (target.snapAngle && target.snapAngle > 0) {
     const snapAngle = target.snapAngle;
     const snapThreshold = target.snapThreshold || snapAngle;
-    const rightAngleLocked = Math.ceil(angle / snapAngle) * snapAngle;
-    const leftAngleLocked = Math.floor(angle / snapAngle) * snapAngle;
-
-    if (Math.abs(angle - leftAngleLocked) < snapThreshold) {
-      angle = leftAngleLocked;
-    } else if (Math.abs(angle - rightAngleLocked) < snapThreshold) {
-      angle = rightAngleLocked;
-    }
+    angle = snapToAngle(angle, snapAngle, snapThreshold);
   }
 
   // normalize angle to positive value

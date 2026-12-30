@@ -33,6 +33,13 @@ import type { Resize, ResizeSerializedProps } from '../filters/Resize';
 import type { TCachedFabricObject } from './Object/Object';
 import { log } from '../util/internals/console';
 import { escapeXml } from '../util/lang_string';
+import {
+  isCropped,
+  meetOffset,
+  sliceCrop,
+  visibleCrop,
+  visibleSize,
+} from './calc';
 
 // @todo Would be nice to have filtering code not imported directly.
 
@@ -360,11 +367,13 @@ export class FabricImage<
    * @return {Boolean}
    */
   hasCrop() {
-    return (
-      !!this.cropX ||
-      !!this.cropY ||
-      this.width < this._element.width ||
-      this.height < this._element.height
+    return isCropped(
+      this.cropX,
+      this.cropY,
+      this.width,
+      this.height,
+      this._element.width,
+      this._element.height,
     );
   }
 
@@ -614,8 +623,8 @@ export class FabricImage<
     const w = this.width;
     const h = this.height;
     // crop values cannot be lesser than 0.
-    const cropX = Math.max(this.cropX, 0);
-    const cropY = Math.max(this.cropY, 0);
+    const cropX = visibleCrop(this.cropX);
+    const cropY = visibleCrop(this.cropY);
     const elWidth =
       (elementToDraw as HTMLImageElement).naturalWidth || elementToDraw.width;
     const elHeight =
@@ -623,12 +632,12 @@ export class FabricImage<
     const sX = cropX * scaleX;
     const sY = cropY * scaleY;
     // the width height cannot exceed element width/height, starting from the crop offset.
-    const sW = Math.min(w * scaleX, elWidth - sX);
-    const sH = Math.min(h * scaleY, elHeight - sY);
+    const sW = visibleSize(w * scaleX, elWidth - sX);
+    const sH = visibleSize(h * scaleY, elHeight - sY);
     const x = -w / 2;
     const y = -h / 2;
-    const maxDestW = Math.min(w, elWidth / scaleX - cropX);
-    const maxDestH = Math.min(h, elHeight / scaleY - cropY);
+    const maxDestW = visibleSize(w, elWidth / scaleX - cropX);
+    const maxDestH = visibleSize(h, elHeight / scaleY - cropY);
 
     elementToDraw &&
       ctx.drawImage(elementToDraw, sX, sY, sW, sH, x, y, maxDestW, maxDestH);
@@ -688,36 +697,16 @@ export class FabricImage<
       if (pAR.meetOrSlice === 'meet') {
         scaleX = scaleY = findScaleToFit(this._element, parsedAttributes);
         offset = (pWidth - rWidth * scaleX) / 2;
-        if (pAR.alignX === 'Min') {
-          offsetLeft = -offset;
-        }
-        if (pAR.alignX === 'Max') {
-          offsetLeft = offset;
-        }
+        offsetLeft = meetOffset(pAR.alignX, offset);
         offset = (pHeight - rHeight * scaleY) / 2;
-        if (pAR.alignY === 'Min') {
-          offsetTop = -offset;
-        }
-        if (pAR.alignY === 'Max') {
-          offsetTop = offset;
-        }
+        offsetTop = meetOffset(pAR.alignY, offset);
       }
       if (pAR.meetOrSlice === 'slice') {
         scaleX = scaleY = findScaleToCover(this._element, parsedAttributes);
         offset = rWidth - pWidth / scaleX;
-        if (pAR.alignX === 'Mid') {
-          cropX = offset / 2;
-        }
-        if (pAR.alignX === 'Max') {
-          cropX = offset;
-        }
+        cropX = sliceCrop(pAR.alignX, offset);
         offset = rHeight - pHeight / scaleY;
-        if (pAR.alignY === 'Mid') {
-          cropY = offset / 2;
-        }
-        if (pAR.alignY === 'Max') {
-          cropY = offset;
-        }
+        cropY = sliceCrop(pAR.alignY, offset);
         rWidth = pWidth / scaleX;
         rHeight = pHeight / scaleY;
       }

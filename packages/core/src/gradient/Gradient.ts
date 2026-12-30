@@ -24,6 +24,7 @@ import { classRegistry } from '../ClassRegistry';
 import { Color } from '../color/Color';
 import { isPath } from '../util/typeAssertions';
 import { escapeXml } from '../util/lang_string';
+import { reversedOffset, shiftedOffset } from './calc';
 
 const addColorStops = (gradient: CanvasGradient, stops: ColorStop[]) => {
   for (const { offset, color } of stops) {
@@ -277,7 +278,7 @@ export class Gradient<
         // svg goes from internal to external radius. if radius are inverted, swap color stops.
         colorStops.reverse(); //  mutates array
         colorStops.forEach((colorStop) => {
-          colorStop.offset = 1 - colorStop.offset;
+          colorStop.offset = reversedOffset(colorStop.offset);
         });
       }
       const minRadius = Math.min(sr1, sr2);
@@ -286,7 +287,7 @@ export class Gradient<
         const maxRadius = Math.max(sr1, sr2);
         const percentageShift = minRadius / maxRadius;
         colorStops.forEach((colorStop) => {
-          colorStop.offset += percentageShift * (1 - colorStop.offset);
+          colorStop.offset = shiftedOffset(colorStop.offset, percentageShift);
         });
       }
     }

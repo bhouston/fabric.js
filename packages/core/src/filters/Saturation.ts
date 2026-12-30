@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/saturation';
+import { saturationChange } from './calc';
 
 export type SaturationOwnProps = {
   saturation: number;
@@ -53,9 +54,9 @@ export class Saturation extends BaseFilter<'Saturation', SaturationOwnProps> {
       const g = data[i + 1];
       const b = data[i + 2];
       const max = Math.max(r, g, b);
-      data[i] += max === r ? 0 : (max - r) * adjust;
-      data[i + 1] += max === g ? 0 : (max - g) * adjust;
-      data[i + 2] += max === b ? 0 : (max - b) * adjust;
+      data[i] += saturationChange(r, max, adjust);
+      data[i + 1] += saturationChange(g, max, adjust);
+      data[i + 2] += saturationChange(b, max, adjust);
     }
   }
 

@@ -8,6 +8,7 @@ import { LayoutStrategy } from './LayoutStrategy';
 import { classRegistry } from '../../ClassRegistry';
 import type { FabricObject } from '../../shapes/Object/FabricObject';
 import { LAYOUT_TYPE_IMPERATIVE } from '../constants';
+import { givenOrCalculated } from '../calc';
 
 /**
  * Layout will keep target's initial size.
@@ -22,7 +23,10 @@ export class FixedLayout extends LayoutStrategy {
     { target }: StrictLayoutContext & InitializationLayoutContext,
     { size }: Pick<LayoutStrategyResult, 'center' | 'size'>,
   ): Point {
-    return new Point(target.width || size.x, target.height || size.y);
+    return new Point(
+      givenOrCalculated(target.width, size.x),
+      givenOrCalculated(target.height, size.y),
+    );
   }
 
   calcBoundingBox(objects: FabricObject[], context: StrictLayoutContext) {
@@ -51,7 +55,10 @@ export class FixedLayout extends LayoutStrategy {
     // as with an initially empty group laid out for the first time.
     return {
       ...result,
-      size: new Point(width || result.size.x, height || result.size.y),
+      size: new Point(
+        givenOrCalculated(width, result.size.x),
+        givenOrCalculated(height, result.size.y),
+      ),
     };
   }
 }

@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/grayscale';
+import { averageOf, lightnessOf, luminosityOf } from './calc';
 
 export type TGrayscaleMode = 'average' | 'lightness' | 'luminosity';
 
@@ -42,13 +43,13 @@ export class Grayscale extends BaseFilter<'Grayscale', GrayscaleOwnProps> {
       const b = data[i + 2];
       switch (this.mode) {
         case 'average':
-          value = (r + g + b) / 3;
+          value = averageOf(r, g, b);
           break;
         case 'lightness':
-          value = (Math.min(r, g, b) + Math.max(r, g, b)) / 2;
+          value = lightnessOf(r, g, b);
           break;
         case 'luminosity':
-          value = 0.21 * r + 0.72 * g + 0.07 * b;
+          value = luminosityOf(r, g, b);
           break;
       }
 

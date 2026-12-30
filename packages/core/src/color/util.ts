@@ -1,10 +1,10 @@
 import type { TRGBAColorSource } from './typedefs';
 
 /**
- * @param {Number} p
- * @param {Number} q
- * @param {Number} t
- * @return {Number}
+ * @param {number} p
+ * @param {number} q
+ * @param {number} t
+ * @return {number}
  */
 export const hue2rgb = (p: number, q: number, t: number): number => {
   if (t < 0) {

@@ -4,12 +4,6 @@ import type { Pattern } from './Pattern';
 import type { XY, Point } from './Point';
 import type { FabricObject as BaseFabricObject } from './shapes/Object/Object';
 
-interface NominalTag<T> {
-  nominalTag?: T;
-}
-
-type Nominal<Type, Tag> = NominalTag<Tag> & Type;
-
 type TNonFunctionPropertyNames<T> = {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   [K in keyof T]: T[K] extends Function ? never : K;
@@ -19,11 +13,10 @@ export type TClassProperties<T> = Pick<T, TNonFunctionPropertyNames<T>>;
 // https://github.com/microsoft/TypeScript/issues/32080
 export type Constructor<T = object> = new (...args: any[]) => T;
 
-const enum Degree {}
-const enum Radian {}
-
-export type TDegree = Nominal<number, Degree>;
-export type TRadian = Nominal<number, Radian>;
+/** An angle in degrees */
+export type TDegree = number;
+/** An angle in radians */
+export type TRadian = number;
 
 export type TAxis = 'x' | 'y';
 

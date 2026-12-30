@@ -6,7 +6,7 @@ import { halfPI } from '../../constants';
  * This function is here just to avoid getting 0.999999999999999 when dealing
  * with numbers that are really 1 or 0.
  * @param {TRadian} angle the angle
- * @return {Number} the sin value for angle.
+ * @return {number} the sin value for angle.
  */
 export const sin = (angle: TRadian): number => {
   if (angle === 0) {

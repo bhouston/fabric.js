@@ -10,6 +10,7 @@ import type {
   TEasingFunction,
   TOnAnimationChangeCallback,
 } from './types';
+import { boundElapsedTime, timeProgress } from './progress';
 
 const defaultAbort = () => false;
 
@@ -128,8 +129,8 @@ export abstract class AnimationBase<
 
   private tick(t: number) {
     const durationMs = (t || +new Date()) - this.startTime;
-    const boundDurationMs = Math.min(durationMs, this.duration);
-    this.durationProgress = boundDurationMs / this.duration;
+    const boundDurationMs = boundElapsedTime(durationMs, this.duration);
+    this.durationProgress = timeProgress(boundDurationMs, this.duration);
     const { value, valueProgress } = this.calculate(boundDurationMs);
     this.value = Object.freeze(value);
     this.valueProgress = valueProgress;

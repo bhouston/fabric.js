@@ -1,5 +1,6 @@
 import { AnimationBase } from './AnimationBase';
 import type { ValueAnimationOptions } from './types';
+import { changeProgress } from './progress';
 
 export class ValueAnimation extends AnimationBase<number> {
   constructor({
@@ -23,7 +24,7 @@ export class ValueAnimation extends AnimationBase<number> {
     );
     return {
       value,
-      valueProgress: Math.abs((value - this.startValue) / this.byValue),
+      valueProgress: changeProgress(value, this.startValue, this.byValue),
     };
   }
 }

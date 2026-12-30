@@ -3,6 +3,13 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { blendColorFragmentSource } from './shaders/blendColor';
+import {
+  exclusionChannel,
+  multiplyChannel,
+  overlayChannel,
+  screenChannel,
+  tintChannel,
+} from './calc';
 
 export type TBlendMode =
   | 'multiply'
@@ -113,14 +120,14 @@ export class BlendColor extends BaseFilter<'BlendColor', BlendColorOwnProps> {
       let oB;
       switch (this.mode) {
         case 'multiply':
-          oR = (r * tr) / 255;
-          oG = (g * tg) / 255;
-          oB = (b * tb) / 255;
+          oR = multiplyChannel(r, tr);
+          oG = multiplyChannel(g, tg);
+          oB = multiplyChannel(b, tb);
           break;
         case 'screen':
-          oR = 255 - ((255 - r) * (255 - tr)) / 255;
-          oG = 255 - ((255 - g) * (255 - tg)) / 255;
-          oB = 255 - ((255 - b) * (255 - tb)) / 255;
+          oR = screenChannel(r, tr);
+          oG = screenChannel(g, tg);
+          oB = screenChannel(b, tb);
           break;
         case 'add':
           oR = r + tr;
@@ -148,28 +155,19 @@ export class BlendColor extends BaseFilter<'BlendColor', BlendColorOwnProps> {
           oB = Math.max(b, tb);
           break;
         case 'overlay':
-          oR =
-            tr < 128
-              ? (2 * r * tr) / 255
-              : 255 - (2 * (255 - r) * (255 - tr)) / 255;
-          oG =
-            tg < 128
-              ? (2 * g * tg) / 255
-              : 255 - (2 * (255 - g) * (255 - tg)) / 255;
-          oB =
-            tb < 128
-              ? (2 * b * tb) / 255
-              : 255 - (2 * (255 - b) * (255 - tb)) / 255;
+          oR = overlayChannel(r, tr);
+          oG = overlayChannel(g, tg);
+          oB = overlayChannel(b, tb);
           break;
         case 'exclusion':
-          oR = tr + r - (2 * tr * r) / 255;
-          oG = tg + g - (2 * tg * g) / 255;
-          oB = tb + b - (2 * tb * b) / 255;
+          oR = exclusionChannel(r, tr);
+          oG = exclusionChannel(g, tg);
+          oB = exclusionChannel(b, tb);
           break;
         case 'tint':
-          oR = tr + r * alpha1;
-          oG = tg + g * alpha1;
-          oB = tb + b * alpha1;
+          oR = tintChannel(r, tr, alpha1);
+          oG = tintChannel(g, tg, alpha1);
+          oB = tintChannel(b, tb, alpha1);
       }
       data[i] = oR;
       data[i + 1] = oG;

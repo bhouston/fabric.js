@@ -8,6 +8,7 @@ import type { FabricObjectProps, SerializedObjectProps } from './Object/types';
 import type { ObjectEvents } from '../EventTypeDefs';
 import type { CSSRules } from '../parser/typedefs';
 import { escapeXml } from '../util/lang_string';
+import { cornerRadius } from './calc';
 
 export const rectDefaultValues: Partial<TClassProperties<Rect>> = {
   rx: 0,
@@ -90,8 +91,8 @@ export class Rect<
     const { width: w, height: h } = this;
     const x = -w / 2;
     const y = -h / 2;
-    const rx = this.rx ? Math.min(this.rx, w / 2) : 0;
-    const ry = this.ry ? Math.min(this.ry, h / 2) : 0;
+    const rx = cornerRadius(this.rx, w);
+    const ry = cornerRadius(this.ry, h);
     const isRounded = rx !== 0 || ry !== 0;
 
     ctx.beginPath();

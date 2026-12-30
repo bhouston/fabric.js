@@ -1,5 +1,6 @@
 import { AnimationBase } from './AnimationBase';
 import type { ArrayAnimationOptions } from './types';
+import { changeProgress } from './progress';
 
 export class ArrayAnimation extends AnimationBase<number[]> {
   constructor({
@@ -19,8 +20,10 @@ export class ArrayAnimation extends AnimationBase<number[]> {
     );
     return {
       value: values,
-      valueProgress: Math.abs(
-        (values[0] - this.startValue[0]) / this.byValue[0],
+      valueProgress: changeProgress(
+        values[0],
+        this.startValue[0],
+        this.byValue[0],
       ),
     };
   }

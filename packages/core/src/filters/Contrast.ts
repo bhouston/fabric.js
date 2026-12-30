@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/constrast';
+import { applyContrast, contrastFactor } from './calc';
 
 type ContrastOwnProps = {
   contrast: number;
@@ -50,12 +51,12 @@ export class Contrast extends BaseFilter<'Contrast', ContrastOwnProps> {
    */
   applyTo2d({ imageData: { data } }: T2DPipelineState) {
     const contrast = Math.floor(this.contrast * 255);
-    const contrastF = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    const contrastF = contrastFactor(contrast);
 
     for (let i = 0; i < data.length; i += 4) {
-      data[i] = contrastF * (data[i] - 128) + 128;
-      data[i + 1] = contrastF * (data[i + 1] - 128) + 128;
-      data[i + 2] = contrastF * (data[i + 2] - 128) + 128;
+      data[i] = applyContrast(data[i], contrastF);
+      data[i + 1] = applyContrast(data[i + 1], contrastF);
+      data[i + 2] = applyContrast(data[i + 2], contrastF);
     }
   }
 

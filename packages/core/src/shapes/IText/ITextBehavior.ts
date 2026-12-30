@@ -12,6 +12,14 @@ import { getDocumentFromElement } from '../../util/dom_misc';
 import { LEFT, LTR, MODIFIED, RIGHT, reNewline } from '../../constants';
 import type { IText } from './IText';
 import { JUSTIFY } from '../Text/constants';
+import { cursorFadeDelay } from '../../util/animation/progress';
+import {
+  insideCanvas,
+  lineEndAt,
+  lineStartAt,
+  selectionEndOf,
+  selectionStartOf,
+} from './boundaries';
 
 /**
  *  extend this regex to support non english languages
@@ -154,7 +162,7 @@ export abstract class ITextBehavior<
     this._currentTickState = this._animateCursor({
       toValue: fadeIn ? 1 : 0,
       duration: fadeIn ? cursorDuration : cursorDuration / 2,
-      delay: fadeIn ? 0 : Math.max(delay, 100),
+      delay: fadeIn ? 0 : cursorFadeDelay(delay),
       onComplete: () => this._tick(0, !fadeIn),
     });
   }
@@ -275,15 +283,7 @@ export abstract class ITextBehavior<
    * @return {Number} New selection index
    */
   findLineBoundaryLeft(startFrom: number): number {
-    let offset = 0;
-    let index = startFrom - 1;
-
-    while (!/\n/.test(this._text[index]) && index > -1) {
-      offset++;
-      index--;
-    }
-
-    return startFrom - offset;
+    return lineStartAt(this._text, startFrom);
   }
 
   /**
@@ -292,15 +292,7 @@ export abstract class ITextBehavior<
    * @return {Number} New selection index
    */
   findLineBoundaryRight(startFrom: number): number {
-    let offset = 0;
-    let index = startFrom;
-
-    while (!/\n/.test(this._text[index]) && index < this._text.length) {
-      offset++;
-      index++;
-    }
-
-    return startFrom + offset;
+    return lineEndAt(this._text, startFrom);
   }
 
   /**
@@ -430,13 +422,14 @@ export abstract class ITextBehavior<
     ) {
       return;
     }
-    if (newSelectionStart > this.__selectionStartOnMouseDown) {
-      this.selectionStart = this.__selectionStartOnMouseDown;
-      this.selectionEnd = newSelectionStart;
-    } else {
-      this.selectionStart = newSelectionStart;
-      this.selectionEnd = this.__selectionStartOnMouseDown;
-    }
+    this.selectionStart = selectionStartOf(
+      this.__selectionStartOnMouseDown,
+      newSelectionStart,
+    );
+    this.selectionEnd = selectionEndOf(
+      this.__selectionStartOnMouseDown,
+      newSelectionStart,
+    );
     if (
       this.selectionStart !== currentStart ||
       this.selectionEnd !== currentEnd
@@ -610,18 +603,8 @@ export abstract class ITextBehavior<
         ),
       );
 
-    if (p.x < 0) {
-      p.x = 0;
-    }
-    if (p.x > maxWidth) {
-      p.x = maxWidth;
-    }
-    if (p.y < 0) {
-      p.y = 0;
-    }
-    if (p.y > maxHeight) {
-      p.y = maxHeight;
-    }
+    p.x = insideCanvas(p.x, maxWidth);
+    p.y = insideCanvas(p.y, maxHeight);
 
     // add canvas offset on document
     p.x += this.canvas._offset.left;

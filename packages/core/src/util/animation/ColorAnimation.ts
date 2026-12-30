@@ -8,6 +8,7 @@ import type {
   TEasingFunction,
   TOnAnimationChangeCallback,
 } from './types';
+import { changeProgress } from './progress';
 
 const defaultColorEasing: TEasingFunction = (
   timeElapsed,
@@ -66,7 +67,7 @@ export class ColorAnimation extends AnimationBase<TRGBAColorSource> {
           .map((p, i) =>
             this.byValue[i] === 0
               ? 0
-              : Math.abs((p - this.startValue[i]) / this.byValue[i]),
+              : changeProgress(p, this.startValue[i], this.byValue[i]),
           )
           .find((p) => p !== 0) || 0,
     };

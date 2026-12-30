@@ -1,4 +1,4 @@
-import { VERSION as version } from '../constants';
+import { VERSION as version } from '../version';
 import { type SerializedImageProps } from '../shapes/Image';
 import { isJSDOM } from '../../../../vitest.extend';
 import TEST_IMAGE_GIF from '../../../../test/fixtures/test_image.gif';

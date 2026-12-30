@@ -394,12 +394,9 @@ export class BaseFilter<
 
     return {
       type: this.type,
-      ...defaultKeys.reduce((acc, key) => {
-        acc[key] = this[
-          key as keyof this
-        ] as unknown as (typeof acc)[typeof key];
-        return acc;
-      }, {} as SerializedProps),
+      ...(Object.fromEntries(
+        defaultKeys.map((key) => [key, this[key as unknown as keyof this]]),
+      ) as SerializedProps),
     };
   }
 

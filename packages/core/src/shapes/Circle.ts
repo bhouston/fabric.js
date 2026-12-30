@@ -11,6 +11,7 @@ import type { FabricObjectProps, SerializedObjectProps } from './Object/types';
 import type { CSSRules } from '../parser/typedefs';
 import { SCALE_X, SCALE_Y } from '../constants';
 import { escapeXml } from '../util/lang_string';
+import { largeArcFlag } from './calc';
 
 interface UniqueCircleProps {
   /**
@@ -194,7 +195,7 @@ export class Circle<
       const startY = sin(start) * radius;
       const endX = cos(end) * radius;
       const endY = sin(end) * radius;
-      const largeFlag = angle > 180 ? 1 : 0;
+      const largeFlag = largeArcFlag(angle);
       const sweepFlag = this.counterClockwise ? 0 : 1;
       return [
         `<path d="M ${startX} ${startY} A ${svgRadius} ${svgRadius} 0 ${largeFlag} ${sweepFlag} ${endX} ${endY}" `,

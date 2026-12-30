@@ -11,6 +11,7 @@ import type {
   StrictLayoutContext,
 } from '../types';
 import { getObjectBounds } from './utils';
+import { needsLayout } from '../calc';
 
 /**
  * Exposes a main public method {@link calcLayoutResult} that is used by the `LayoutManager` to perform layout.
@@ -40,11 +41,7 @@ export abstract class LayoutStrategy {
   }
 
   shouldPerformLayout({ type, prevStrategy, strategy }: StrictLayoutContext) {
-    return (
-      type === LAYOUT_TYPE_INITIALIZATION ||
-      type === LAYOUT_TYPE_IMPERATIVE ||
-      (!!prevStrategy && strategy !== prevStrategy)
-    );
+    return needsLayout(type, !!prevStrategy && strategy !== prevStrategy);
   }
 
   shouldLayoutClipPath({ type, target: { clipPath } }: StrictLayoutContext) {

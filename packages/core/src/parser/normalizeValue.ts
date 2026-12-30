@@ -1,9 +1,10 @@
 import { multiplyTransformMatrices } from '../util/misc/matrix';
 import { parseUnit } from '../util/misc/svgParsing';
 import { parseTransformAttribute } from './parseTransformAttribute';
-import { CENTER, LEFT, RIGHT, NONE, FILL, STROKE } from '../constants';
+import { NONE, FILL, STROKE } from '../constants';
 import { TEXT_DECORATION_THICKNESS } from '../shapes/Text/constants';
 import { parsePercent } from './percent';
+import { alignOfAnchor, firstPaint } from './calc';
 
 export function normalizeValue(
   attr: string,
@@ -47,19 +48,14 @@ export function normalizeValue(
       ouputValue *= parentAttributes.opacity as number;
     }
   } else if (attr === 'textAnchor' /* text-anchor */) {
-    ouputValue = value === 'start' ? LEFT : value === 'end' ? RIGHT : CENTER;
+    ouputValue = alignOfAnchor(value);
   } else if (attr === 'charSpacing' || attr === TEXT_DECORATION_THICKNESS) {
     // parseUnit returns px and we convert it to em
     parsed = (parseUnit(value, fontSize) / fontSize) * 1000;
   } else if (attr === 'paintFirst') {
     const fillIndex = value.indexOf(FILL);
     const strokeIndex = value.indexOf(STROKE);
-    ouputValue = FILL;
-    if (fillIndex > -1 && strokeIndex > -1 && strokeIndex < fillIndex) {
-      ouputValue = STROKE;
-    } else if (fillIndex === -1 && strokeIndex > -1) {
-      ouputValue = STROKE;
-    }
+    ouputValue = firstPaint(fillIndex, strokeIndex);
   } else if (
     attr === 'href' ||
     attr === 'xlink:href' ||

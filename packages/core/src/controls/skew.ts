@@ -27,6 +27,7 @@ import {
   SKEW_X,
   SKEW_Y,
 } from '../constants';
+import { skewDirection, skewOrigin } from './calc';
 
 export type SkewTransform = Transform & { skewingSide: -1 | 1 };
 
@@ -185,17 +186,18 @@ function skewHandler(
   // so we factor skewing direction by this value.
   const skewingSide = (-Math.sign(counterOriginFactor) *
     (target[flipKey] ? -1 : 1)) as 1 | -1;
-  const skewingDirection =
-    ((target[skewKey] === 0 &&
-      // in case skewing equals 0 we use the pointer offset from target center to determine the direction of skewing
-      getLocalPoint(transform, CENTER, CENTER, x, y)[axis] > 0) ||
+  const skewingDirection = skewDirection(
+    target[skewKey],
+    // in case skewing equals 0 we use the pointer offset from target center to determine the direction of skewing
     // in case target has skewing we use that as the direction
-    target[skewKey] > 0
-      ? 1
-      : -1) * skewingSide;
+    target[skewKey] === 0
+      ? getLocalPoint(transform, CENTER, CENTER, x, y)[axis]
+      : 0,
+    skewingSide,
+  );
   // anchor to the opposite side of the skewing direction
   // normalize value from [-1, 1] to origin value [0, 1]
-  const origin = -skewingDirection * 0.5 + 0.5;
+  const origin = skewOrigin(skewingDirection);
 
   const finalHandler = wrapWithFireEvent<SkewTransform>(
     SKEWING,

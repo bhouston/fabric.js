@@ -1,17 +1,12 @@
 import { Color } from '../../color/Color';
 import { config } from '../../config';
 import { DEFAULT_SVG_FONT_SIZE, FILL, NONE } from '../../constants';
-import type {
-  TBBox,
-  SVGElementName,
-  SupportedSVGUnit,
-  TFiller,
-  TSize,
-} from '../../typedefs';
+import type { TBBox, SVGElementName, TFiller, TSize } from '../../typedefs';
 import { isSafeSvgStyleValue } from '../internals/svgExportCheck';
 import { isFiller } from '../typeAssertions';
 import { getSvgPaintId } from './svgExport';
 import { toFixed } from './toFixed';
+import { toPixels } from '../../parser/calc';
 
 /**
  * Returns array of attributes for given svg that fabric parses
@@ -56,30 +51,7 @@ export const getSvgAttributes = (type: SVGElementName) => {
  */
 export const parseUnit = (value: string, fontSize = DEFAULT_SVG_FONT_SIZE) => {
   const unit = /\D{0,2}$/.exec(value);
-  const number = parseFloat(value);
-  const dpi = config.DPI;
-  switch (unit?.[0] as SupportedSVGUnit) {
-    case 'mm':
-      return (number * dpi) / 25.4;
-
-    case 'cm':
-      return (number * dpi) / 2.54;
-
-    case 'in':
-      return number * dpi;
-
-    case 'pt':
-      return (number * dpi) / 72; // or * 4 / 3
-
-    case 'pc':
-      return ((number * dpi) / 72) * 12; // or * 16
-
-    case 'em':
-      return number * fontSize;
-
-    default:
-      return number;
-  }
+  return toPixels(parseFloat(value), unit?.[0] ?? '', config.DPI, fontSize);
 };
 
 export type MeetOrSlice = 'meet' | 'slice';

@@ -8,6 +8,7 @@ import type { Canvas } from '../canvas/Canvas';
 import { BaseBrush } from './BaseBrush';
 import type { CircleBrushPoint } from './typedefs';
 import { CENTER } from '../constants';
+import { smallestCircle } from './calc';
 
 export class CircleBrush extends BaseBrush {
   /**
@@ -128,7 +129,7 @@ export class CircleBrush extends BaseBrush {
     const pointerPoint: CircleBrushPoint = {
       x,
       y,
-      radius: getRandomInt(Math.max(0, this.width - 20), this.width + 20) / 2,
+      radius: getRandomInt(smallestCircle(this.width), this.width + 20) / 2,
       fill: new Color(this.color).setAlpha(getRandomInt(0, 100) / 100).toRgba(),
     };
 

@@ -11,6 +11,7 @@ import { ITextKeyBehavior } from './ITextKeyBehavior';
 import type { TOptions } from '../../typedefs';
 import type { TextProps, SerializedTextProps } from '../Text/Text';
 import type { IText } from './IText';
+import { isNearEnd } from '../Text/calc';
 /**
  * `LEFT_CLICK === 0`
  */
@@ -221,7 +222,7 @@ export abstract class ITextClickBehavior<
       const charWidth = chars[j].kernedWidth;
       const widthAfter = width + charWidth;
       if (effectiveX <= widthAfter) {
-        if (Math.abs(effectiveX - widthAfter) <= Math.abs(effectiveX - width)) {
+        if (isNearEnd(effectiveX, width, widthAfter)) {
           charIndex++;
         }
         break;

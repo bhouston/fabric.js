@@ -7,6 +7,7 @@ import type { Canvas } from '../canvas/Canvas';
 import { BaseBrush } from './BaseBrush';
 import type { SprayBrushPoint } from './typedefs';
 import { CENTER } from '../constants';
+import { smallestDot } from './calc';
 
 /**
  *
@@ -194,7 +195,7 @@ export class SprayBrush extends BaseBrush {
         width: this.dotWidthVariance
           ? getRandomInt(
               // bottom clamp width to 1
-              Math.max(1, this.dotWidth - this.dotWidthVariance),
+              smallestDot(this.dotWidth, this.dotWidthVariance),
               this.dotWidth + this.dotWidthVariance,
             )
           : this.dotWidth,

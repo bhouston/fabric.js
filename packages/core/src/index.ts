@@ -8,7 +8,8 @@ export {
 } from './env';
 export type * from './env';
 export { cache } from './cache';
-export { VERSION as version, iMatrix } from './constants';
+export { iMatrix } from './constants';
+export { VERSION as version } from './version';
 export { config } from './config';
 export { classRegistry } from './ClassRegistry';
 export { runningAnimations } from './util/animation/AnimationRegistry';
