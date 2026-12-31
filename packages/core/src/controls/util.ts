@@ -16,6 +16,8 @@ import type { TOCoord } from '../shapes/Object/InteractiveObject';
 import { sendPointToPlane } from '../util/misc/planeChange';
 import { withoutPadding } from './calc';
 
+export { invertOrigin } from './calc';
+
 export const NOT_ALLOWED_CURSOR = 'not-allowed';
 
 /**
@@ -47,10 +49,6 @@ export function isTransformCentered(transform: Transform) {
     resolveOrigin(transform.originX) === resolveOrigin(CENTER) &&
     resolveOrigin(transform.originY) === resolveOrigin(CENTER)
   );
-}
-
-export function invertOrigin(origin: TOriginX | TOriginY) {
-  return -resolveOrigin(origin) + 0.5;
 }
 
 export const isLocked = (

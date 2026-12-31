@@ -1,4 +1,4 @@
-import type { TRadian } from '../../typedefs';
+import type { TRadian } from '../../basicTypes';
 import type { XY, Point } from '../../Point';
 
 export type TPathSegmentInfoCommon<C extends string> = {

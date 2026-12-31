@@ -1,15 +1,4 @@
-function stripSelectorPart(selector: string, part: string) {
-  let start = selector.indexOf(part);
-  while (start !== -1) {
-    const end = start + part.length;
-    const next = selector.charAt(end);
-    if (!next || next === '.' || next === '#') {
-      return selector.slice(0, start) + selector.slice(end);
-    }
-    start = selector.indexOf(part, start + 1);
-  }
-  return selector;
-}
+import { stripSelectorPart } from './calc';
 
 export function selectorMatches(
   element: HTMLElement | SVGElement,

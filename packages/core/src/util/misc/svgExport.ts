@@ -6,6 +6,9 @@ import { config } from '../../config';
 import { uid } from '../internals/uid';
 import { isPattern } from '../typeAssertions';
 import { escapeXml } from '../lang_string';
+import { isTranslucentOpacity } from '../../shapes/Object/calc';
+
+export { isTranslucentOpacity };
 
 // Pattern geometry and shadow compositing can depend on the owner.
 const svgIds = new WeakMap<object, number>();
@@ -23,9 +26,6 @@ const getSvgId = (value: TFiller | Shadow, owner?: object) =>
 
 export const getSvgPaintId = (paint: TFiller, owner?: TSize) =>
   getSvgId(paint, isPattern(paint) ? owner : undefined);
-
-export const isTranslucentOpacity = (opacity?: number) =>
-  typeof opacity === 'number' && opacity >= 0 && opacity < 1;
 
 export const getSvgShadowId = (shadow: Shadow, owner: FabricObject) =>
   getSvgId(shadow, isTranslucentOpacity(owner.opacity) ? owner : undefined);

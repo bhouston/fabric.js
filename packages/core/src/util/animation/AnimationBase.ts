@@ -10,9 +10,7 @@ import type {
   TEasingFunction,
   TOnAnimationChangeCallback,
 } from './types';
-import { boundElapsedTime, timeProgress } from './progress';
-
-const defaultAbort = () => false;
+import { boundElapsedTime, defaultAbort, timeProgress } from './progress';
 
 export abstract class AnimationBase<
   T extends number | number[] = number | number[],

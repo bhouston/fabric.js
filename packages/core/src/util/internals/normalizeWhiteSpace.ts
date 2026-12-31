@@ -1,1 +1,5 @@
-export const normalizeWs = (value: string) => value.replace(/\s+/g, ' ');
+/**
+ * The text with one space for each part of white space
+ */
+export const normalizeWs = (value: string): string =>
+  value.replace(/\s+/g, ' ');

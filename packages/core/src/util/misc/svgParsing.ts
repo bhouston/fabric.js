@@ -1,46 +1,14 @@
 import { Color } from '../../color/Color';
 import { config } from '../../config';
 import { DEFAULT_SVG_FONT_SIZE, FILL, NONE } from '../../constants';
-import type { TBBox, SVGElementName, TFiller, TSize } from '../../typedefs';
+import type { TBBox, TFiller, TSize } from '../../typedefs';
 import { isSafeSvgStyleValue } from '../internals/svgExportCheck';
 import { isFiller } from '../typeAssertions';
 import { getSvgPaintId } from './svgExport';
 import { toFixed } from './toFixed';
 import { toPixels } from '../../parser/calc';
 
-/**
- * Returns array of attributes for given svg that fabric parses
- * @param {SVGElementName} type Type of svg element (eg. 'circle')
- * @return {Array} string names of supported attributes
- */
-export const getSvgAttributes = (type: SVGElementName) => {
-  const commonAttributes = ['instantiated_by_use', 'style', 'id', 'class'];
-  switch (type) {
-    case 'linearGradient':
-      return commonAttributes.concat([
-        'x1',
-        'y1',
-        'x2',
-        'y2',
-        'gradientUnits',
-        'gradientTransform',
-      ]);
-    case 'radialGradient':
-      return commonAttributes.concat([
-        'gradientUnits',
-        'gradientTransform',
-        'cx',
-        'cy',
-        'r',
-        'fx',
-        'fy',
-        'fr',
-      ]);
-    case 'stop':
-      return commonAttributes.concat(['offset', 'stop-color', 'stop-opacity']);
-  }
-  return commonAttributes;
-};
+export { getSvgAttributes } from './svgAttributes';
 
 /**
  * Converts from attribute value to pixel value if applicable.

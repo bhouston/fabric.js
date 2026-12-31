@@ -3,13 +3,8 @@ import { radiansToDegrees } from '../util/misc/radiansDegreesConversion';
 import { ColorNameMap } from './color_map';
 import { reHSLa, reHex, reRGBa } from './constants';
 import type { TRGBAColorSource, TColorArg } from './typedefs';
-import {
-  hue2rgb,
-  hexify,
-  rgb2Hsl,
-  fromAlphaToFloat,
-  greyAverage,
-} from './util';
+import { greyAverage, hue2rgb, rgb2Hsl } from './calc';
+import { hexify, fromAlphaToFloat } from './util';
 
 /**
  * @class Color common color operations

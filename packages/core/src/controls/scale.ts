@@ -10,7 +10,6 @@ import type { Canvas } from '../canvas/Canvas';
 import {
   findCornerQuadrant,
   getLocalPoint,
-  invertOrigin,
   isLocked,
   isTransformCentered,
   NOT_ALLOWED_CURSOR,
@@ -19,6 +18,7 @@ import { wrapWithFireEvent } from './wrapWithFireEvent';
 import { wrapWithFixedAnchor } from './wrapWithFixedAnchor';
 import { SCALE_X, SCALE_Y, SCALING } from '../constants';
 import {
+  invertOrigin,
   isProportional,
   locksForbidScaling,
   scaledAxis,

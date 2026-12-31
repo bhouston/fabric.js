@@ -35,9 +35,11 @@ import {
   QB2,
   QB3,
   calcLineLength,
+  calcVectorAngle,
   countArcSegments,
   directionFrom,
   reflect,
+  segmentToBezier,
   sweepAngle,
 } from './basis';
 
@@ -47,47 +49,6 @@ import {
 const repeatedCommands: Record<string, 'l' | 'L'> = {
   m: 'l',
   M: 'L',
-};
-
-/**
- * Convert an arc of a rotated ellipse to a Bezier Curve
- * @param {TRadian} theta1 start of the arc
- * @param {TRadian} theta2 end of the arc
- * @param cosTh cosine of the angle of rotation
- * @param sinTh sine of the angle of rotation
- * @param rx x-axis radius (before rotation)
- * @param ry y-axis radius (before rotation)
- * @param cx1 center x of the ellipse
- * @param cy1 center y of the ellipse
- * @param mT
- * @param fromX starting point of arc x
- * @param fromY starting point of arc y
- */
-const segmentToBezier = (
-  theta1: TRadian,
-  theta2: TRadian,
-  cosTh: number,
-  sinTh: number,
-  rx: number,
-  ry: number,
-  cx1: number,
-  cy1: number,
-  mT: number,
-  fromX: number,
-  fromY: number,
-): TParsedAbsoluteCubicCurveCommand => {
-  const costh1 = cos(theta1);
-  const sinth1 = sin(theta1);
-  const costh2 = cos(theta2);
-  const sinth2 = sin(theta2);
-  const toX = cosTh * rx * costh2 - sinTh * ry * sinth2 + cx1;
-  const toY = sinTh * rx * costh2 + cosTh * ry * sinth2 + cy1;
-  const cp1X = fromX + mT * (-cosTh * rx * sinth1 - sinTh * ry * costh1);
-  const cp1Y = fromY + mT * (-sinTh * rx * sinth1 + cosTh * ry * costh1);
-  const cp2X = toX + mT * (cosTh * rx * sinth2 + sinTh * ry * costh2);
-  const cp2Y = toY + mT * (sinTh * rx * sinth2 - cosTh * ry * costh2);
-
-  return ['C', cp1X, cp1Y, cp2X, cp2Y, toX, toY];
 };
 
 /**
@@ -180,29 +141,6 @@ const arcToSegments = (
     th3 += mDelta;
   }
   return result;
-};
-
-/**
- * @private
- * Calculate the angle between two vectors
- * @param ux u endpoint x
- * @param uy u endpoint y
- * @param vx v endpoint x
- * @param vy v endpoint y
- */
-const calcVectorAngle = (
-  ux: number,
-  uy: number,
-  vx: number,
-  vy: number,
-): TRadian => {
-  const ta = Math.atan2(uy, ux);
-  const tb = Math.atan2(vy, vx);
-  if (tb >= ta) {
-    return tb - ta;
-  } else {
-    return 2 * Math.PI - (ta - tb);
-  }
 };
 
 // functions for the Cubic beizer

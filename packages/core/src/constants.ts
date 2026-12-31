@@ -1,4 +1,4 @@
-import type { TMat2D } from './typedefs';
+import type { TMat2D } from './basicTypes';
 
 export function noop() {}
 

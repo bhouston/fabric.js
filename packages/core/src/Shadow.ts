@@ -11,6 +11,7 @@ import { degreesToRadians } from './util/misc/radiansDegreesConversion';
 import { getSvgShadowId, isTranslucentOpacity } from './util/misc/svgExport';
 import { toFixed } from './util/misc/toFixed';
 import { rotateVector } from './util/misc/vectors';
+import { filterMargin } from './shapes/calc';
 
 /**
    * Regex matching shadow offsetX, offsetY and blur (ex: "2px 2px 10px rgba(0,0,0,0.2)", "rgb(0,255,0) 2px 2px")
@@ -164,7 +165,7 @@ export class Shadow {
       new Point(this.offsetX, this.offsetY),
       degreesToRadians(-object.angle),
     );
-    const BLUR_BOX = 20;
+
     const NUM_FRACTION_DIGITS = config.NUM_FRACTION_DIGITS;
     const color = new Color(this.color);
     let fBoxX = 40;
@@ -173,20 +174,18 @@ export class Shadow {
     if (object.width && object.height) {
       //http://www.w3.org/TR/SVG/filters.html#FilterEffectsRegion
       // we add some extra space to filter box to contain the blur ( 20 )
-      fBoxX =
+      fBoxX = filterMargin(
         toFixed(
           (Math.abs(offset.x) + this.blur) / object.width,
           NUM_FRACTION_DIGITS,
-        ) *
-          100 +
-        BLUR_BOX;
-      fBoxY =
+        ),
+      );
+      fBoxY = filterMargin(
         toFixed(
           (Math.abs(offset.y) + this.blur) / object.height,
           NUM_FRACTION_DIGITS,
-        ) *
-          100 +
-        BLUR_BOX;
+        ),
+      );
     }
     if (object.flipX) {
       offset.x *= -1;

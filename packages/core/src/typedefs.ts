@@ -1,8 +1,21 @@
 // https://www.typescriptlang.org/docs/handbook/utility-types.html
 import type { Gradient } from './gradient/Gradient';
 import type { Pattern } from './Pattern';
-import type { XY, Point } from './Point';
+import type { Point } from './Point';
 import type { FabricObject as BaseFabricObject } from './shapes/Object/Object';
+import type { TAxis, TSize } from './basicTypes';
+
+export type {
+  SVGElementName,
+  TAxis,
+  TDegree,
+  TMat2D,
+  TOriginX,
+  TOriginY,
+  TRadian,
+  TRectBounds,
+  TSize,
+} from './basicTypes';
 
 type TNonFunctionPropertyNames<T> = {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
@@ -13,21 +26,9 @@ export type TClassProperties<T> = Pick<T, TNonFunctionPropertyNames<T>>;
 // https://github.com/microsoft/TypeScript/issues/32080
 export type Constructor<T = object> = new (...args: any[]) => T;
 
-/** An angle in degrees */
-export type TDegree = number;
-/** An angle in radians */
-export type TRadian = number;
-
-export type TAxis = 'x' | 'y';
-
 export type TAxisKey<T extends string> = `${T}${Capitalize<TAxis>}`;
 
 export type TFiller = Gradient<'linear'> | Gradient<'radial'> | Pattern;
-
-export type TSize = {
-  width: number;
-  height: number;
-};
 
 export type TBBox = {
   left: number;
@@ -42,35 +43,13 @@ export type Percent = `${number}%`;
  */
 export type ImageFormat = 'jpeg' | 'png' | 'webp';
 
-export type SVGElementName = 'linearGradient' | 'radialGradient' | 'stop';
-
 export type SupportedSVGUnit = 'mm' | 'cm' | 'in' | 'pt' | 'pc' | 'em';
-
-/**
- * A transform matrix.
- * Basically a matrix in the form
- * [ a c e ]
- * [ b d f ]
- * [ 0 0 1 ]
- * For more details, see {@link https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/transform#matrix}
- */
-export type TMat2D = [
-  a: number,
-  b: number,
-  c: number,
-  d: number,
-  e: number,
-  f: number,
-];
 
 /**
  * An invalid keyword and an empty string will be handled as the `anonymous` keyword.
  * @see https://developer.mozilla.org/en-US/docs/HTML/CORS_settings_attributes
  */
 export type TCrossOrigin = '' | 'anonymous' | 'use-credentials' | null;
-
-export type TOriginX = 'center' | 'left' | 'right' | number;
-export type TOriginY = 'center' | 'top' | 'bottom' | number;
 
 export type TCornerPoint = {
   tl: Point;
@@ -93,8 +72,6 @@ export type TCacheCanvasDimensions = TSize & {
   x: number;
   y: number;
 };
-
-export type TRectBounds = [min: XY, max: XY];
 
 export type TToCanvasElementOptions<
   T extends BaseFabricObject = BaseFabricObject,

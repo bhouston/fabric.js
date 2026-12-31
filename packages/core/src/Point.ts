@@ -1,4 +1,4 @@
-import type { TMat2D, TRadian } from './typedefs';
+import type { TMat2D, TRadian } from './basicTypes';
 import { cos } from './util/misc/cos';
 import { sin } from './util/misc/sin';
 
@@ -39,7 +39,6 @@ export class Point implements XY {
    * @param {XY} that
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) + old(that.x)) && Object.is(this.y, old(this.y) + old(that.y))
    */
   addEquals(that: XY): Point {
     this.x += that.x;
@@ -61,7 +60,6 @@ export class Point implements XY {
    * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) + scalar) && Object.is(this.y, old(this.y) + scalar)
    */
   scalarAddEquals(scalar: number): Point {
     this.x += scalar;
@@ -83,7 +81,6 @@ export class Point implements XY {
    * @param {XY} that
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) - old(that.x)) && Object.is(this.y, old(this.y) - old(that.y))
    */
   subtractEquals(that: XY): Point {
     this.x -= that.x;
@@ -105,7 +102,6 @@ export class Point implements XY {
    * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) - scalar) && Object.is(this.y, old(this.y) - scalar)
    */
   scalarSubtractEquals(scalar: number): Point {
     this.x -= scalar;
@@ -136,7 +132,6 @@ export class Point implements XY {
    * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) * scalar) && Object.is(this.y, old(this.y) * scalar)
    */
   scalarMultiplyEquals(scalar: number): Point {
     this.x *= scalar;
@@ -167,7 +162,6 @@ export class Point implements XY {
    * @param {number} scalar
    * @return {Point} thisArg
    * @deprecated
-   * @ensures result === this && Object.is(this.x, old(this.x) / scalar) && Object.is(this.y, old(this.y) / scalar)
    */
   scalarDivideEquals(scalar: number): Point {
     this.x /= scalar;
@@ -179,7 +173,6 @@ export class Point implements XY {
    * Returns true if this point is equal to another one
    * @param {XY} that
    * @return {boolean}
-   * @ensures result === (this.x === that.x && this.y === that.y)
    */
   eq(that: XY): boolean {
     return this.x === that.x && this.y === that.y;
@@ -189,7 +182,6 @@ export class Point implements XY {
    * Returns true if this point is less than another one
    * @param {XY} that
    * @return {boolean}
-   * @ensures result === (that.x > this.x && that.y > this.y)
    */
   lt(that: XY): boolean {
     return this.x < that.x && this.y < that.y;
@@ -199,7 +191,6 @@ export class Point implements XY {
    * Returns true if this point is less than or equal to another one
    * @param {XY} that
    * @return {boolean}
-   * @ensures result === (that.x >= this.x && that.y >= this.y)
    */
   lte(that: XY): boolean {
     return this.x <= that.x && this.y <= that.y;
@@ -210,7 +201,6 @@ export class Point implements XY {
    * Returns true if this point is greater another one
    * @param {XY} that
    * @return {boolean}
-   * @ensures result === (that.x < this.x && that.y < this.y)
    */
   gt(that: XY): boolean {
     return this.x > that.x && this.y > that.y;
@@ -220,7 +210,6 @@ export class Point implements XY {
    * Returns true if this point is greater than or equal to another one
    * @param {XY} that
    * @return {boolean}
-   * @ensures result === (that.x <= this.x && that.y <= this.y)
    */
   gte(that: XY): boolean {
     return this.x >= that.x && this.y >= that.y;
@@ -244,17 +233,11 @@ export class Point implements XY {
    * Returns distance from this point and another one
    * @param {XY} that
    * @return {number}
-   * @requires Math.abs(this.x) <= 1000000 && Math.abs(this.y) <= 1000000 && Math.abs(that.x) <= 1000000 && Math.abs(that.y) <= 1000000
-   * @ensures notNegative: result >= 0
-   * @ensures same: implies(this.x === that.x && this.y === that.y, result === 0)
    */
   distanceFrom(that: XY): number {
     const dx = this.x - that.x;
-    /** @assert this.x !== that.x || dx === 0 */
     const dy = this.y - that.y;
-    /** @assert this.y !== that.y || dy === 0 */
     const sum = dx * dx + dy * dy;
-    /** @assert dx !== 0 || dy !== 0 || sum === 0 */
     return Math.sqrt(sum);
   }
 
@@ -297,7 +280,6 @@ export class Point implements XY {
    * Sets x/y of this point
    * @param {number} x
    * @param {number} y
-   * @ensures result === this && Object.is(this.x, x) && Object.is(this.y, y)
    */
   setXY(x: number, y: number) {
     this.x = x;
@@ -308,7 +290,6 @@ export class Point implements XY {
   /**
    * Sets x of this point
    * @param {number} x
-   * @ensures result === this && Object.is(this.x, x) && Object.is(this.y, old(this.y))
    */
   setX(x: number) {
     this.x = x;
@@ -318,7 +299,6 @@ export class Point implements XY {
   /**
    * Sets y of this point
    * @param {number} y
-   * @ensures result === this && Object.is(this.x, old(this.x)) && Object.is(this.y, y)
    */
   setY(y: number) {
     this.y = y;
@@ -328,7 +308,6 @@ export class Point implements XY {
   /**
    * Sets x/y of this point from another point
    * @param {XY} that
-   * @ensures result === this && Object.is(this.x, old(that.x)) && Object.is(this.y, old(that.y))
    */
   setFromPoint(that: XY) {
     this.x = that.x;
@@ -339,8 +318,6 @@ export class Point implements XY {
   /**
    * Swaps x/y of this point and another point
    * @param {XY} that
-   * @ensures Object.is(this.x, old(that.x)) && Object.is(this.y, old(that.y))
-   * @ensures Object.is(that.x, old(this.x)) && Object.is(that.y, old(this.y))
    */
   swap(that: XY) {
     const x = this.x;

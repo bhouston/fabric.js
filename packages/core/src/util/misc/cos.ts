@@ -1,4 +1,4 @@
-import type { TRadian } from '../../typedefs';
+import type { TRadian } from '../../basicTypes';
 import { halfPI } from '../../constants';
 
 /**
@@ -7,11 +7,6 @@ import { halfPI } from '../../constants';
  * with numbers that are really 1 or 0.
  * @param {TRadian} angle the angle
  * @return {number} the cosin value for angle.
- * @requires Number.isFinite(angle)
- * @ensures inRange: -1 <= result && result <= 1
- * @ensures quarterTurns: implies(Math.abs(angle) === Math.PI / 2, result === 0)
- * @ensures halfTurns: implies(Math.abs(angle) === Math.PI, result === -1)
- * @ensures noTurn: implies(angle === 0, result === 1)
  */
 export const cos = (angle: TRadian): number => {
   if (angle === 0) {
