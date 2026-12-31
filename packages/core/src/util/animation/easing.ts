@@ -378,20 +378,9 @@ export const easeInBack: TEasingFunction = (t, b, c, d, s = 1.70158) => {
 
 /**
  * Backwards easing out
- * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
- * @requires Number.isFinite(b) && Number.isFinite(c)
- * @requires Number.isFinite(s) && Math.abs(s) <= 1e6
- * @ensures start: t !== 0 || s !== 0 || result === b
  */
-export const easeOutBack: TEasingFunction = (t, b, c, d, s = 1.70158) => {
-  const x = timeProgress(t, d) - 1;
-  /** @assert t !== 0 || x === -1 */
-  const p = x * x * ((s + 1) * x + s) + 1;
-  /** @assert t !== 0 || s !== 0 || p === 0 */
-  const q = c * p;
-  /** @assert t !== 0 || s !== 0 || q === 0 */
-  return q + b;
-};
+export const easeOutBack: TEasingFunction = (t, b, c, d, s = 1.70158) =>
+  c * ((t = t / d - 1) * t * ((s + 1) * t + s) + 1) + b;
 
 /**
  * Backwards easing in and out

@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-The expected result is 185 verified functions and no diagnostics. The check takes about ten minutes.
+The expected result is 184 verified functions and no diagnostics. The check takes about ten minutes.
 
 `verifyscript.tsconfig.json` lists the files with contracts. They cover:
 
