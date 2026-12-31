@@ -6,6 +6,8 @@ import type { TRGBAColorSource } from './typedefs';
 
 /**
  * The hue in sixths of a turn. Red is 0, green 2 and blue 4. Grey colors have no hue and give 0
+ * @requires maxValue >= minValue
+ * @ensures grey: maxValue !== minValue || result === 0
  */
 export const hueOf = (
   r: number,
@@ -18,6 +20,7 @@ export const hueOf = (
     return 0;
   }
   const d = maxValue - minValue;
+  /** @assert d > 0 */
   if (maxValue === r) {
     return (g - b) / d + (g < b ? 6 : 0);
   }
@@ -26,6 +29,8 @@ export const hueOf = (
 
 /**
  * The saturation in HSL
+ * @requires maxValue >= minValue
+ * @ensures grey: maxValue !== minValue || result === 0
  */
 export const saturationOf = (maxValue: number, minValue: number): number => {
   if (maxValue === minValue) {
@@ -42,6 +47,9 @@ export const saturationOf = (maxValue: number, minValue: number): number => {
  * @param {number} q
  * @param {number} t
  * @return {number}
+ * @requires p >= 0 && p <= q && q <= 1 && t >= -1 && t <= 2
+ * @ensures middle: !(t >= 0.2 && t < 0.5) || result === q
+ * @ensures low: !(t >= 0.7 && t <= 1) || result === p
  */
 export const hue2rgb = (p: number, q: number, t: number): number => {
   if (t < 0) {
@@ -69,6 +77,8 @@ export const hue2rgb = (p: number, q: number, t: number): number => {
  * @param {Number} b Blue color value
  * @param {Number} a Alpha color value pass through
  * @return {TRGBColorSource} Hsl color
+ * @requires r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255
+ * @ensures alpha: Object.is(result[3], a)
  */
 export const rgb2Hsl = (
   r: number,
@@ -81,6 +91,7 @@ export const rgb2Hsl = (
   b /= 255;
   const maxValue = Math.max(r, g, b);
   const minValue = Math.min(r, g, b);
+  /** @assert maxValue >= minValue */
   const h = hueOf(r, g, b, maxValue, minValue) / 6;
   const s = saturationOf(maxValue, minValue);
   const l = (maxValue + minValue) / 2;
@@ -90,6 +101,8 @@ export const rgb2Hsl = (
 
 /**
  * Calculate the grey average value for rgb and pass through alpha
+ * @requires source.length === 4 && source[0] >= 0 && source[0] <= 255 && source[1] >= 0 && source[1] <= 255 && source[2] >= 0 && source[2] <= 255
+ * @ensures alpha: source[3] === undefined || Object.is(result[3], source[3])
  */
 export const greyAverage = (source: TRGBAColorSource): TRGBAColorSource => {
   const avg = Math.round(source[0] * 0.3 + source[1] * 0.59 + source[2] * 0.11);

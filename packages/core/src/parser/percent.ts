@@ -5,6 +5,7 @@ import { capValue } from '../util/misc/capValue';
  * Will loosely accept as percent numbers that are not like
  * 3.4a%. This function does not check for the correctness of a percentage
  * but it checks that values that are in theory correct are or arent percentages
+ * @ensures empty: (value !== null && value !== '') || !result
  */
 export function isPercent(value: string | null) {
   // /%$/ Matches strings that end with a percent sign (%)
@@ -16,6 +17,7 @@ export function isPercent(value: string | null) {
  * @param value
  * @param fallback in case of not possible to parse the number
  * @returns ∈ [0, 1]
+ * @ensures range: Number.isNaN(result) || (result >= 0 && result <= 1)
  */
 export function parsePercent(
   value: string | number | null | undefined,

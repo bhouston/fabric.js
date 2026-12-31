@@ -52,6 +52,8 @@ export class Cache {
    * After the font cache is cleared, either change the textObject text content or call
    * initDimensions() to trigger a recalculation
    * @param {string} [fontFamily] font family to clear
+   * @modifies this
+   * @ensures all: !!fontFamily || this.charWidthsCache.size === 0
    */
   clearFontCache(fontFamily?: string) {
     if (fontFamily) {
