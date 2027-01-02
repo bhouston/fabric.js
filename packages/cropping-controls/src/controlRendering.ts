@@ -7,6 +7,7 @@ import {
   util,
   type Control,
 } from '@fabricjs/core';
+import { segmentLength, segmentThickness } from './calc';
 
 const { degreesToRadians } = util;
 
@@ -98,8 +99,8 @@ export function renderRoundedSegmentControl(
     fabricObject,
     styleOverride,
   );
-  const length = Math.max(xSize, ySize);
-  const thickness = Math.min(xSize, ySize);
+  const length = segmentLength(xSize, ySize);
+  const thickness = segmentThickness(xSize, ySize);
   const halfLength = length / 2;
   const strokeWidth = fabricObject.borderScaleFactor * 2;
 

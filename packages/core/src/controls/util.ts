@@ -14,6 +14,9 @@ import { CENTER, quarterPI, twoMathPi } from '../constants';
 import { calcVectorRotation, createVector } from '../util/misc/vectors';
 import type { TOCoord } from '../shapes/Object/InteractiveObject';
 import { sendPointToPlane } from '../util/misc/planeChange';
+import { withoutPadding } from './calc';
+
+export { invertOrigin } from './calc';
 
 export const NOT_ALLOWED_CURSOR = 'not-allowed';
 
@@ -46,10 +49,6 @@ export function isTransformCentered(transform: Transform) {
     resolveOrigin(transform.originX) === resolveOrigin(CENTER) &&
     resolveOrigin(transform.originY) === resolveOrigin(CENTER)
   );
-}
-
-export function invertOrigin(origin: TOriginX | TOriginY) {
-  return -resolveOrigin(origin) + 0.5;
 }
 
 export const isLocked = (
@@ -137,19 +136,7 @@ export function getLocalPoint(
   const zoom = target.canvas?.getZoom() || 1;
   const padding = target.padding / zoom;
   const localPoint = normalizePoint(target, new Point(x, y), originX, originY);
-  if (localPoint.x >= padding) {
-    localPoint.x -= padding;
-  }
-  if (localPoint.x <= -padding) {
-    localPoint.x += padding;
-  }
-  if (localPoint.y >= padding) {
-    localPoint.y -= padding;
-  }
-  if (localPoint.y <= -padding) {
-    localPoint.y += padding;
-  }
-  localPoint.x -= control.offsetX;
-  localPoint.y -= control.offsetY;
+  localPoint.x = withoutPadding(localPoint.x, padding) - control.offsetX;
+  localPoint.y = withoutPadding(localPoint.y, padding) - control.offsetY;
   return localPoint;
 }

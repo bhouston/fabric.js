@@ -21,6 +21,7 @@ import type { ObjectToCanvasElementOptions } from '../Object/Object';
 import type { FabricObject } from '../Object/FabricObject';
 import { createCanvasElementFor } from '../../util/misc/dom';
 import { applyCanvasTransform } from '../../util/internals/applyCanvasTransform';
+import { cursorOffset } from '../Text/calc';
 
 export type CursorBoundaries = {
   left: number;
@@ -515,21 +516,13 @@ export class IText<
     ) {
       leftOffset -= this._getWidthOfCharSpacing();
     }
-    let left = lineLeftOffset + (leftOffset > 0 ? leftOffset : 0);
+    const left = cursorOffset(
+      textAlign,
+      direction === RTL,
+      lineLeftOffset,
+      leftOffset,
+    );
 
-    if (direction === RTL) {
-      if (
-        textAlign === RIGHT ||
-        textAlign === JUSTIFY ||
-        textAlign === JUSTIFY_RIGHT
-      ) {
-        left *= -1;
-      } else if (textAlign === LEFT || textAlign === JUSTIFY_LEFT) {
-        left = lineLeftOffset - (leftOffset > 0 ? leftOffset : 0);
-      } else if (textAlign === CENTER || textAlign === JUSTIFY_CENTER) {
-        left = lineLeftOffset - (leftOffset > 0 ? leftOffset : 0);
-      }
-    }
     return {
       top: topOffset,
       left,

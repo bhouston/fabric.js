@@ -1,23 +1,12 @@
 import { Color } from '../../color/Color';
 import type { TRGBAColorSource } from '../../color/typedefs';
-import { halfPI } from '../../constants';
 import { capValue } from '../misc/capValue';
 import { AnimationBase } from './AnimationBase';
 import type {
   ColorAnimationOptions,
-  TEasingFunction,
   TOnAnimationChangeCallback,
 } from './types';
-
-const defaultColorEasing: TEasingFunction = (
-  timeElapsed,
-  startValue,
-  byValue,
-  duration,
-) => {
-  const durationProgress = 1 - Math.cos((timeElapsed / duration) * halfPI);
-  return startValue + byValue * durationProgress;
-};
+import { changeProgress, defaultColorEasing } from './progress';
 
 const wrapColorCallback = <R>(
   callback?: TOnAnimationChangeCallback<string, R>,
@@ -66,7 +55,7 @@ export class ColorAnimation extends AnimationBase<TRGBAColorSource> {
           .map((p, i) =>
             this.byValue[i] === 0
               ? 0
-              : Math.abs((p - this.startValue[i]) / this.byValue[i]),
+              : changeProgress(p, this.startValue[i], this.byValue[i]),
           )
           .find((p) => p !== 0) || 0,
     };

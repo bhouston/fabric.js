@@ -51,6 +51,7 @@
     "cli": "node ./scripts/index.mjs",
     "sandboxscript": "node ./scripts/sandbox.mjs",
     "typecheck": "tsc -p ./tsconfig.build.json --noEmit && tsc -p ./tsconfig-extensions.json --noEmit && tsc -p ./tsconfig.packages.json --noEmit && pnpm run typecheck:spec",
+    "verify": "vsc",
     "typecheck:spec": "tsc -p ./tsconfig.spec.json --noEmit --incremental --tsBuildInfoFile ./node_modules/.cache/tsc/spec.tsbuildinfo",
     "build": "node ./scripts/index.mjs build",
     "build:clean": "pnpm run clean:dist && pnpm run build",
@@ -94,6 +95,7 @@
     "rolldown": "1.3.4",
     "typedoc": "catalog:",
     "typescript": "catalog:",
+    "verifyscript": "0.0.27",
     "vitest": "5.1.2",
     "westures": "catalog:"
   },

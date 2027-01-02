@@ -1,5 +1,5 @@
 import { config } from './config';
-import type { TRectBounds } from './typedefs';
+import type { TRectBounds } from './basicTypes';
 
 type TextCouplesCache = Map</** char */ string, /** width */ number>;
 
@@ -51,7 +51,9 @@ export class Cache {
    * measurement and so wrong bounding boxes.
    * After the font cache is cleared, either change the textObject text content or call
    * initDimensions() to trigger a recalculation
-   * @param {String} [fontFamily] font family to clear
+   * @param {string} [fontFamily] font family to clear
+   * @modifies this
+   * @ensures all: !!fontFamily || this.charWidthsCache.size === 0
    */
   clearFontCache(fontFamily?: string) {
     if (fontFamily) {

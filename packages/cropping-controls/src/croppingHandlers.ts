@@ -7,6 +7,12 @@ import type {
   TMat2D,
 } from '@fabricjs/core';
 import { controlsUtils, Point, util } from '@fabricjs/core';
+import {
+  flipNumericOrigin,
+  limitCrop,
+  limitCropStart,
+  limitSize,
+} from './calc';
 
 const { wrapWithFixedAnchor, wrapWithFireEvent } = controlsUtils;
 
@@ -68,12 +74,7 @@ export const changeImageWidth: TransformActionHandler = (
   const modified = controlsUtils.changeObjectWidth(eventData, transform, x, y);
   const availableWidth = image._element.width - image.cropX;
   if (modified) {
-    if (image.width > availableWidth) {
-      image.width = availableWidth;
-    }
-    if (image.width < 1) {
-      image.width = 1;
-    }
+    image.width = limitSize(image.width, availableWidth);
   }
   return width !== image.width;
 };
@@ -98,12 +99,7 @@ export const changeImageHeight: TransformActionHandler = (
   const modified = controlsUtils.changeObjectHeight(eventData, transform, x, y);
   const availableHeight = image._element.height - image.cropY;
   if (modified) {
-    if (image.height > availableHeight) {
-      image.height = availableHeight;
-    }
-    if (image.height < 1) {
-      image.height = 1;
-    }
+    image.height = limitSize(image.height, availableHeight);
   }
   return height !== image.height;
 };
@@ -126,9 +122,7 @@ export const changeImageCropX: TransformActionHandler = (
   let newCropX = cropX + width - image.width;
   image.width = width;
   if (modified) {
-    if (newCropX < 0) {
-      newCropX = 0;
-    }
+    newCropX = limitCropStart(newCropX);
     image.cropX = newCropX;
     // calculate new width on the base of how much crop we have now
     image.width += cropX - newCropX;
@@ -149,9 +143,7 @@ export const changeImageCropY: TransformActionHandler = (
   let newCropY = cropY + height - image.height;
   image.height = height;
   if (modified) {
-    if (newCropY < 0) {
-      newCropY = 0;
-    }
+    newCropY = limitCropStart(newCropY);
     image.cropY = newCropY;
     image.height += cropY - newCropY;
   }
@@ -184,25 +176,13 @@ export const cropPanMoveHandler = ({ transform }: ObjectEvents['moving']) => {
       util.createRotateMatrix({ angle: fabricImage.getTotalAngle() }),
     ),
   );
-  let cropX =
+  const cropX =
     original.cropX! - (p.x / fabricImage.scaleX) * (fabricImage.flipX ? -1 : 1);
-  let cropY =
+  const cropY =
     original.cropY! - (p.y / fabricImage.scaleY) * (fabricImage.flipY ? -1 : 1);
   const { width, height, _element } = fabricImage;
-  if (cropX < 0) {
-    cropX = 0;
-  }
-  if (cropY < 0) {
-    cropY = 0;
-  }
-  if (cropX + width > _element.width) {
-    cropX = _element.width - width;
-  }
-  if (cropY + height > _element.height) {
-    cropY = _element.height - height;
-  }
-  fabricImage.cropX = cropX;
-  fabricImage.cropY = cropY;
+  fabricImage.cropX = limitCrop(cropX, width, _element.width);
+  fabricImage.cropY = limitCrop(cropY, height, _element.height);
   fabricImage.left = original.left;
   fabricImage.top = original.top;
 };
@@ -242,9 +222,6 @@ export function ghostScalePositionHandler(
 
 const calcScale = (currentPoint: Point, height: number, width: number) =>
   Math.min(Math.abs(currentPoint.x / width), Math.abs(currentPoint.y / height));
-
-const flipNumericOrigin = (origin: number, flipped: boolean) =>
-  flipped ? 1 - origin : origin;
 
 /**
  * Reflects pointer position across object center when image is flipped.

@@ -34,10 +34,8 @@ import {
   CENTER,
   LEFT,
   MODIFIED,
-  RESIZING,
   RIGHT,
   ROTATE,
-  SCALE,
   SCALE_X,
   SCALE_Y,
   SKEW_X,
@@ -50,6 +48,12 @@ import { Intersection } from '../Intersection';
 import { isActiveSelection } from '../util/typeAssertions';
 import { dragHandler } from '../controls';
 import { type FabricImage } from '../shapes/Image';
+import {
+  centersTransform,
+  isScalingAction,
+  pixelFindSize,
+  selectionHasBorder,
+} from './calc';
 
 export type TargetsInfo = {
   target?: FabricObject;
@@ -449,7 +453,7 @@ export class SelectableCanvas<EventSpec extends CanvasEvents = CanvasEvents>
     value = Math.round(value);
     this.targetFindTolerance = value;
     const retina = this.getRetinaScaling();
-    const size = Math.ceil((value * 2 + 1) * retina);
+    const size = pixelFindSize(value, retina);
     this.pixelFindCanvasEl.width = this.pixelFindCanvasEl.height = size;
     this.pixelFindContext.scale(retina, retina);
   }
@@ -553,18 +557,13 @@ export class SelectableCanvas<EventSpec extends CanvasEvents = CanvasEvents>
 
     let centerTransform;
 
-    if (
-      action === SCALE ||
-      action === SCALE_X ||
-      action === SCALE_Y ||
-      action === RESIZING
-    ) {
+    if (isScalingAction(action)) {
       centerTransform = this.centeredScaling || target.centeredScaling;
     } else if (action === ROTATE) {
       centerTransform = this.centeredRotation || target.centeredRotation;
     }
 
-    return centerTransform ? !modifierKeyPressed : modifierKeyPressed;
+    return centersTransform(!!centerTransform, modifierKeyPressed);
   }
 
   /**
@@ -729,12 +728,10 @@ export class SelectableCanvas<EventSpec extends CanvasEvents = CanvasEvents>
       ctx.fillRect(minX, minY, width, height);
     }
 
+    // the border is drawn inside the box, skip it when it doesn't fit
     if (
-      !this.selectionLineWidth ||
       !this.selectionBorderColor ||
-      // the border is drawn inside the box, skip it when it doesn't fit
-      width < this.selectionLineWidth ||
-      height < this.selectionLineWidth
+      !selectionHasBorder(this.selectionLineWidth, width, height)
     ) {
       return;
     }

@@ -27,6 +27,7 @@ import {
 import { degreesToRadians } from '../util/misc/radiansDegreesConversion';
 import type { ControlRenderingStyleOverride } from './controlRendering';
 import { renderCircleControl, renderSquareControl } from './controlRendering';
+import { controlPosition, controlSize } from './calc';
 
 export class Control {
   /**
@@ -323,8 +324,8 @@ export class Control {
     currentControl: Control,
   ) {
     return new Point(
-      this.x * dim.x + this.offsetX,
-      this.y * dim.y + this.offsetY,
+      controlPosition(this.x, dim.x, this.offsetX),
+      controlPosition(this.y, dim.y, this.offsetY),
     ).transform(finalMatrix);
   }
 
@@ -383,8 +384,8 @@ export class Control {
     const { cornerSize, cornerColor, transparentCorners, cornerStrokeColor } =
       styleOverride;
     const sizeFromProps = cornerSize || fabricObject.cornerSize;
-    const xSize = this.sizeX || sizeFromProps;
-    const ySize = this.sizeY || sizeFromProps;
+    const xSize = controlSize(this.sizeX, sizeFromProps);
+    const ySize = controlSize(this.sizeY, sizeFromProps);
     const transparent =
       typeof transparentCorners === 'undefined'
         ? fabricObject.transparentCorners

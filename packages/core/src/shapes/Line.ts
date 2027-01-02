@@ -10,6 +10,7 @@ import type { ObjectEvents } from '../EventTypeDefs';
 import { makeBoundingBoxFromPoints } from '../util';
 import { CENTER, LEFT, TOP } from '../constants';
 import type { CSSRules } from '../parser/typedefs';
+import { lineStart } from './calc';
 
 // @TODO this code is terrible and Line should be a special case of polyline.
 
@@ -199,15 +200,9 @@ export class Line<
    */
   calcLinePoints(): UniqueLineProps {
     const { x1: _x1, x2: _x2, y1: _y1, y2: _y2, width, height } = this;
-    const xMult = _x1 <= _x2 ? -0.5 : 0.5;
-    const yMult = _y1 <= _y2 ? -0.5 : 0.5;
-
-    return {
-      x1: xMult * width,
-      x2: xMult * -width,
-      y1: yMult * height,
-      y2: yMult * -height,
-    };
+    const x1 = lineStart(_x1, _x2, width);
+    const y1 = lineStart(_y1, _y2, height);
+    return { x1, x2: -x1, y1, y2: -y1 };
   }
 
   /* _FROM_SVG_START_ */

@@ -2,6 +2,7 @@ import { isPercent } from '../../parser/percent';
 import type { TSize } from '../../typedefs';
 import type { GradientCoords, GradientType, GradientUnits } from '../typedefs';
 import { parseGradientUnits, parseType } from './misc';
+import { referenceSize } from '../calc';
 
 function convertPercentUnitsToValues<
   T extends GradientType,
@@ -24,12 +25,7 @@ function convertPercentUnitsToValues<
           finalValue *= 0.01;
           if (gradientUnits === 'pixels') {
             // then we need to fix those percentages here in svg parsing
-            if (prop === 'x1' || prop === 'x2' || prop === 'r2') {
-              finalValue *= width;
-            }
-            if (prop === 'y1' || prop === 'y2') {
-              finalValue *= height;
-            }
+            finalValue *= referenceSize(prop as string, width, height);
           }
         }
       }

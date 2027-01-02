@@ -3,6 +3,7 @@ import { Color } from '../color/Color';
 import { BaseFilter } from './BaseFilter';
 import { fragmentShader } from './shaders/removeColor';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
+import { isInColorRange } from './calc';
 
 export type RemoveColorOwnProps = {
   color: string;
@@ -81,12 +82,17 @@ export class RemoveColor extends BaseFilter<
       const b = data[i + 2];
 
       if (
-        r > lowC[0] &&
-        g > lowC[1] &&
-        b > lowC[2] &&
-        r < highC[0] &&
-        g < highC[1] &&
-        b < highC[2]
+        isInColorRange(
+          r,
+          g,
+          b,
+          lowC[0],
+          lowC[1],
+          lowC[2],
+          highC[0],
+          highC[1],
+          highC[2],
+        )
       ) {
         data[i + 3] = 0;
       }

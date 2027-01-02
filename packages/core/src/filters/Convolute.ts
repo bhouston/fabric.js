@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/convolute';
+import { isInImage, pixelOffset } from './calc';
 
 export type ConvoluteOwnProps = {
   opaque: boolean;
@@ -114,7 +115,7 @@ export class Convolute extends BaseFilter<'Convolute', ConvoluteOwnProps> {
 
     for (y = 0; y < sh; y++) {
       for (x = 0; x < sw; x++) {
-        dstOff = (y * sw + x) * 4;
+        dstOff = pixelOffset(x, y, sw);
         // calculate the weighed sum of the source image pixels that
         // fall under the convolution matrix
         r = 0;
@@ -127,11 +128,11 @@ export class Convolute extends BaseFilter<'Convolute', ConvoluteOwnProps> {
             scy = y + cy - halfSide;
             scx = x + cx - halfSide;
 
-            if (scy < 0 || scy >= sh || scx < 0 || scx >= sw) {
+            if (!isInImage(scx, scy, sw, sh)) {
               continue;
             }
 
-            srcOff = (scy * sw + scx) * 4;
+            srcOff = pixelOffset(scx, scy, sw);
             wt = weights[cy * side + cx];
 
             r += data[srcOff] * wt;

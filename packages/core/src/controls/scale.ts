@@ -10,7 +10,6 @@ import type { Canvas } from '../canvas/Canvas';
 import {
   findCornerQuadrant,
   getLocalPoint,
-  invertOrigin,
   isLocked,
   isTransformCentered,
   NOT_ALLOWED_CURSOR,
@@ -18,6 +17,13 @@ import {
 import { wrapWithFireEvent } from './wrapWithFireEvent';
 import { wrapWithFixedAnchor } from './wrapWithFixedAnchor';
 import { SCALE_X, SCALE_Y, SCALING } from '../constants';
+import {
+  invertOrigin,
+  isProportional,
+  locksForbidScaling,
+  scaledAxis,
+  sizeForbidsScaling,
+} from './calc';
 
 type ScaleTransform = Transform & {
   gestureScale?: number;
@@ -39,10 +45,7 @@ export function scaleIsProportional(
 ): boolean {
   const canvas = fabricObject.canvas as Canvas;
   const uniformIsToggled = eventData[canvas.uniScaleKey!];
-  return (
-    (canvas.uniformScaling && !uniformIsToggled) ||
-    (!canvas.uniformScaling && uniformIsToggled)
-  );
+  return isProportional(canvas.uniformScaling, uniformIsToggled);
 }
 
 /**
@@ -59,28 +62,13 @@ export function scalingIsForbidden(
 ) {
   const lockX = isLocked(fabricObject, 'lockScalingX');
   const lockY = isLocked(fabricObject, 'lockScalingY');
-  if (lockX && lockY) {
-    return true;
-  }
-  if (!by && (lockX || lockY) && scaleProportionally) {
-    return true;
-  }
-  if (lockX && by === 'x') {
-    return true;
-  }
-  if (lockY && by === 'y') {
+  if (locksForbidScaling(lockX, lockY, by ?? '', scaleProportionally)) {
     return true;
   }
   // code crashes because of a division by 0 if a 0 sized object is scaled
   // forbid to prevent scaling to happen. ISSUE-9475
   const { width, height, strokeWidth } = fabricObject;
-  if (width === 0 && strokeWidth === 0 && by !== 'y') {
-    return true;
-  }
-  if (height === 0 && strokeWidth === 0 && by !== 'x') {
-    return true;
-  }
-  return false;
+  return sizeForbidsScaling(width, height, strokeWidth, by ?? '');
 }
 
 const scaleMap = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne', 'e'];
@@ -117,12 +105,7 @@ export const scaleCursorStyleHandler: ControlCursorCallback = (
   coord,
 ) => {
   const scaleProportionally = scaleIsProportional(eventData, fabricObject);
-  const by =
-    control.x !== 0 && control.y === 0
-      ? 'x'
-      : control.x === 0 && control.y !== 0
-        ? 'y'
-        : '';
+  const by = scaledAxis(control.x, control.y) as ScaleBy;
   if (scalingIsForbidden(fabricObject, by, scaleProportionally)) {
     return NOT_ALLOWED_CURSOR;
   }

@@ -2,6 +2,7 @@ import { BaseFilter } from './BaseFilter';
 import type { T2DPipelineState, TWebGLUniformLocationMap } from './typedefs';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/pixelate';
+import { blockEnd } from './calc';
 
 export type PixelateOwnProps = {
   blocksize: number;
@@ -44,8 +45,8 @@ export class Pixelate extends BaseFilter<'Pixelate', PixelateOwnProps> {
         const b = data[index + 2];
         const a = data[index + 3];
 
-        for (let _i = i; _i < Math.min(i + this.blocksize, height); _i++) {
-          for (let _j = j; _j < Math.min(j + this.blocksize, width); _j++) {
+        for (let _i = i; _i < blockEnd(i, this.blocksize, height); _i++) {
+          for (let _j = j; _j < blockEnd(j, this.blocksize, width); _j++) {
             const index = _i * 4 * width + _j * 4;
             data[index] = r;
             data[index + 1] = g;

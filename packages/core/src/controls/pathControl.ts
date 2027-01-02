@@ -12,6 +12,7 @@ import { sendPointToPlane } from '../util/misc/planeChange';
 import type { TSimpleParseCommandType } from '../util/path/typedefs';
 import type { ControlRenderingStyleOverride } from './controlRendering';
 import { fireEvent } from './fireEvent';
+import { indexFromPrevCommand } from './calc';
 import { commonEventInfo } from './util';
 
 const ACTION_NAME: TModificationEvents = 'modifyPath' as const;
@@ -129,9 +130,6 @@ function pathActionHandler(
   }
   return actionPerformed;
 }
-
-const indexFromPrevCommand = (previousCommandType: TSimpleParseCommandType) =>
-  previousCommandType === 'C' ? 5 : previousCommandType === 'Q' ? 3 : 1;
 
 class PathPointControl extends Control {
   declare commandIndex: number;

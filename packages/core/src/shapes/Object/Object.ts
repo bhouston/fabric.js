@@ -1,7 +1,6 @@
 import { cache } from '../../cache';
 import { config } from '../../config';
 import {
-  ALIASING_LIMIT,
   CENTER,
   iMatrix,
   LEFT,
@@ -10,8 +9,8 @@ import {
   STROKE,
   FILL,
   TOP,
-  VERSION,
 } from '../../constants';
+import { VERSION } from '../../version';
 import type { ObjectEvents } from '../../EventTypeDefs';
 import { Point, type XY } from '../../Point';
 import { Shadow } from '../../Shadow';
@@ -75,6 +74,13 @@ import type {
   ValueAnimationOptions,
 } from '../../util/animation/types';
 import { ObjectGeometry } from './ObjectGeometry';
+import {
+  atLeastSize,
+  cacheSize,
+  cacheTranslation,
+  constrainScale,
+  fitsCache,
+} from './calc';
 
 type TAncestor = FabricObject;
 type TCollection = Group;
@@ -408,17 +414,9 @@ export class FabricObject<
     const height = dims.height;
     const max = config.maxCacheSideLimit;
     const min = config.minCacheSideLimit;
-    if (
-      width <= max &&
-      height <= max &&
-      width * height <= config.perfLimitSizeTotal
-    ) {
-      if (width < min) {
-        dims.width = min;
-      }
-      if (height < min) {
-        dims.height = min;
-      }
+    if (fitsCache(width, height, max, config.perfLimitSizeTotal)) {
+      dims.width = atLeastSize(width, min);
+      dims.height = atLeastSize(height, min);
       return dims;
     }
     const ar = width / height;
@@ -454,8 +452,8 @@ export class FabricObject<
       // for sure this ALIASING_LIMIT is slightly creating problem
       // in situation in which the cache canvas gets an upper limit
       // also objectScale contains already scaleX and scaleY
-      width: Math.ceil(neededX + ALIASING_LIMIT),
-      height: Math.ceil(neededY + ALIASING_LIMIT),
+      width: cacheSize(neededX),
+      height: cacheSize(neededY),
       zoomX: objectScale.x,
       zoomY: objectScale.y,
       x: neededX,
@@ -501,10 +499,8 @@ export class FabricObject<
         isFiller(this.fill) && isPattern(this.fill) && !this.hasStroke();
       const drawingWidth = (alignToFill ? this.width * zoomX : x) / 2;
       const drawingHeight = (alignToFill ? this.height * zoomY : y) / 2;
-      this.cacheTranslationX =
-        Math.round(canvas.width / 2 - drawingWidth) + drawingWidth;
-      this.cacheTranslationY =
-        Math.round(canvas.height / 2 - drawingHeight) + drawingHeight;
+      this.cacheTranslationX = cacheTranslation(canvas.width, drawingWidth);
+      this.cacheTranslationY = cacheTranslation(canvas.height, drawingHeight);
       context.setTransform(
         zoomX,
         0,
@@ -592,16 +588,7 @@ export class FabricObject<
    * @return {Number} constrained value;
    */
   _constrainScale(value: number): number {
-    if (Math.abs(value) < this.minScaleLimit) {
-      if (value < 0) {
-        return -this.minScaleLimit;
-      } else {
-        return this.minScaleLimit;
-      }
-    } else if (value === 0) {
-      return 0.0001;
-    }
-    return value;
+    return constrainScale(value, this.minScaleLimit);
   }
 
   /**
@@ -1179,8 +1166,8 @@ export class FabricObject<
     const rawWidth = boxWidth * baseScaleX;
     const rawHeight = boxHeight * baseScaleY;
     const { zoomX: scaleX, zoomY: scaleY } = this._limitCacheSize({
-      width: Math.ceil(rawWidth + ALIASING_LIMIT),
-      height: Math.ceil(rawHeight + ALIASING_LIMIT),
+      width: cacheSize(rawWidth),
+      height: cacheSize(rawHeight),
       zoomX: baseScaleX,
       zoomY: baseScaleY,
       x: rawWidth,
@@ -1189,8 +1176,8 @@ export class FabricObject<
 
     return {
       // ALIASING_LIMIT pads the no-repeat pattern to avoid edge bleed
-      width: Math.ceil(boxWidth * scaleX + ALIASING_LIMIT),
-      height: Math.ceil(boxHeight * scaleY + ALIASING_LIMIT),
+      width: cacheSize(boxWidth * scaleX),
+      height: cacheSize(boxHeight * scaleY),
       scaleX,
       scaleY,
       uniformScaleX,

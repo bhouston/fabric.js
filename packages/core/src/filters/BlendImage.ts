@@ -11,6 +11,7 @@ import type { WebGLFilterBackend } from './WebGLFilterBackend';
 import { classRegistry } from '../ClassRegistry';
 import type { Abortable } from '../typedefs';
 import { fragmentSource, vertexSource } from './shaders/blendImage';
+import { multiplyChannel } from './calc';
 
 export type TBlendImageMode = 'multiply' | 'mask';
 
@@ -154,10 +155,10 @@ export class BlendImage extends BaseFilter<'BlendImage', BlendImageOwnProps> {
 
       switch (this.mode) {
         case 'multiply':
-          data[i] = (r * tr) / 255;
-          data[i + 1] = (g * tg) / 255;
-          data[i + 2] = (b * tb) / 255;
-          data[i + 3] = (a * ta) / 255;
+          data[i] = multiplyChannel(r, tr);
+          data[i + 1] = multiplyChannel(g, tg);
+          data[i + 2] = multiplyChannel(b, tb);
+          data[i + 3] = multiplyChannel(a, ta);
           break;
         case 'mask':
           data[i + 3] = ta;

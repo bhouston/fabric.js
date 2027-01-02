@@ -16,10 +16,9 @@ import {
   renderRoundedSegmentControl,
   shouldActivateCorner,
 } from './controlRendering';
+import { cropActionName, edgeActionName } from './calc';
 
 const { scaleCursorStyleHandler } = controlsUtils;
-
-const cropActionName = () => 'crop';
 
 // use this function if you want to generate new controls for every instance
 export const createImageCroppingControls = () => ({
@@ -173,8 +172,6 @@ export const createImageCroppingControls = () => ({
     getActionName: cropActionName,
   }),
 });
-
-const edgeActionName = () => 'resizing';
 
 // resize + fallback scale controls - resize within crop bounds, then uniform scale when bounds reached
 export const createImageResizeControlsWithScaleToCover = () => ({

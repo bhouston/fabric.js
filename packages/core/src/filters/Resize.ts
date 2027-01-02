@@ -8,6 +8,7 @@ import { isWebGLPipelineState } from './utils';
 import { classRegistry } from '../ClassRegistry';
 import { createCanvasElement } from '../util/misc/dom';
 import type { XY } from '../Point';
+import { lanczosWindow, pixelOffset, scaledSize } from './calc';
 
 export type TResizeType = 'bilinear' | 'hermite' | 'sliceHack' | 'lanczos';
 
@@ -103,7 +104,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
 
   getFilterWindow(this: ResizeDuringWEBGLResize) {
     const scale = this.tempScale;
-    return Math.ceil(this.lanczosLobes / scale);
+    return lanczosWindow(this.lanczosLobes, scale);
   }
 
   getCacheKey(this: ResizeDuringWEBGLResize): string {
@@ -162,7 +163,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
     options.passes++;
     this.width = options.sourceWidth;
     this.horizontal = true;
-    this.dW = Math.round(this.width * this.scaleX);
+    this.dW = scaledSize(this.width, this.scaleX);
     this.dH = options.sourceHeight;
     this.tempScale = this.dW / this.width;
     this.taps = this.getTaps();
@@ -172,7 +173,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
 
     this.height = options.sourceHeight;
     this.horizontal = false;
-    this.dH = Math.round(this.height * this.scaleY);
+    this.dH = scaledSize(this.height, this.scaleY);
     this.tempScale = this.dH / this.height;
     this.taps = this.getTaps();
     options.destinationHeight = this.dH;
@@ -228,8 +229,8 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
 
     const oW = imageData.width;
     const oH = imageData.height;
-    const dW = Math.round(oW * scaleX);
-    const dH = Math.round(oH * scaleY);
+    const dW = scaledSize(oW, scaleX);
+    const dH = scaledSize(oH, scaleY);
     let newData: ImageData;
 
     if (this.resizeType === 'sliceHack') {
@@ -373,7 +374,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
             }
             weight = cacheLanc[fX][fY];
             if (weight > 0) {
-              idx = (j * oW + i) * 4;
+              idx = pixelOffset(i, j, oW);
               a += weight;
               red += weight * srcData[idx];
               green += weight * srcData[idx + 1];
@@ -382,7 +383,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
             }
           }
         }
-        idx = (v * dW + u) * 4;
+        idx = pixelOffset(u, v, dW);
         destData[idx] = red / a;
         destData[idx + 1] = green / a;
         destData[idx + 2] = blue / a;
@@ -457,7 +458,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
         y = Math.floor(ratioY * i);
         xDiff = ratioX * j - x;
         yDiff = ratioY * i - y;
-        origPix = 4 * (y * oW + x);
+        origPix = pixelOffset(x, y, oW);
 
         for (chnl = 0; chnl < 4; chnl++) {
           a = pixels[origPix + chnl];
@@ -503,7 +504,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
     const data2 = img2.data;
     for (let j = 0; j < dH; j++) {
       for (let i = 0; i < dW; i++) {
-        const x2 = (i + j * dW) * 4;
+        const x2 = pixelOffset(i, j, dW);
         let weight: number;
         let weights = 0;
         let weightsAlpha = 0;
@@ -526,7 +527,7 @@ export class Resize extends BaseFilter<'Resize', ResizeOwnProps> {
             //hermite filter
             weight = 2 * w * w * w - 3 * w * w + 1;
             if (weight > 0) {
-              dx = 4 * (xx + yy * oW);
+              dx = pixelOffset(xx, yy, oW);
               //alpha
               gxA += weight * data[dx + 3];
               weightsAlpha += weight;

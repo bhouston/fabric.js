@@ -26,6 +26,22 @@ import type { XY } from '../../Point';
 import { Point } from '../../Point';
 import { reArcCommandPoints, rePathCommand } from './regex';
 import { reNum } from '../../parser/constants';
+import {
+  CB1,
+  CB2,
+  CB3,
+  CB4,
+  QB1,
+  QB2,
+  QB3,
+  calcLineLength,
+  calcVectorAngle,
+  countArcSegments,
+  directionFrom,
+  reflect,
+  segmentToBezier,
+  sweepAngle,
+} from './basis';
 
 /**
  * Commands that may be repeated
@@ -33,47 +49,6 @@ import { reNum } from '../../parser/constants';
 const repeatedCommands: Record<string, 'l' | 'L'> = {
   m: 'l',
   M: 'L',
-};
-
-/**
- * Convert an arc of a rotated ellipse to a Bezier Curve
- * @param {TRadian} theta1 start of the arc
- * @param {TRadian} theta2 end of the arc
- * @param cosTh cosine of the angle of rotation
- * @param sinTh sine of the angle of rotation
- * @param rx x-axis radius (before rotation)
- * @param ry y-axis radius (before rotation)
- * @param cx1 center x of the ellipse
- * @param cy1 center y of the ellipse
- * @param mT
- * @param fromX starting point of arc x
- * @param fromY starting point of arc y
- */
-const segmentToBezier = (
-  theta1: TRadian,
-  theta2: TRadian,
-  cosTh: number,
-  sinTh: number,
-  rx: number,
-  ry: number,
-  cx1: number,
-  cy1: number,
-  mT: number,
-  fromX: number,
-  fromY: number,
-): TParsedAbsoluteCubicCurveCommand => {
-  const costh1 = cos(theta1);
-  const sinth1 = sin(theta1);
-  const costh2 = cos(theta2);
-  const sinth2 = sin(theta2);
-  const toX = cosTh * rx * costh2 - sinTh * ry * sinth2 + cx1;
-  const toY = sinTh * rx * costh2 + cosTh * ry * sinth2 + cy1;
-  const cp1X = fromX + mT * (-cosTh * rx * sinth1 - sinTh * ry * costh1);
-  const cp1Y = fromY + mT * (-sinTh * rx * sinth1 + cosTh * ry * costh1);
-  const cp2X = toX + mT * (cosTh * rx * sinth2 + sinTh * ry * costh2);
-  const cp2Y = toY + mT * (sinTh * rx * sinth2 - cosTh * ry * costh2);
-
-  return ['C', cp1X, cp1Y, cp2X, cp2Y, toX, toY];
 };
 
 /**
@@ -100,7 +75,6 @@ const arcToSegments = (
   let fromX = 0;
   let fromY = 0;
   let root = 0;
-  const PI = Math.PI;
   const theta = rotateX * PiBy180;
   const sinTheta = sin(theta);
   const cosTh = cos(theta);
@@ -128,21 +102,18 @@ const arcToSegments = (
   const cx1 = cosTh * cx - sinTheta * cy + toX * 0.5;
   const cy1 = sinTheta * cx + cosTh * cy + toY * 0.5;
   let mTheta = calcVectorAngle(1, 0, (px - cx) / _rx, (py - cy) / _ry);
-  let dtheta = calcVectorAngle(
-    (px - cx) / _rx,
-    (py - cy) / _ry,
-    (-px - cx) / _rx,
-    (-py - cy) / _ry,
+  const dtheta = sweepAngle(
+    calcVectorAngle(
+      (px - cx) / _rx,
+      (py - cy) / _ry,
+      (-px - cx) / _rx,
+      (-py - cy) / _ry,
+    ),
+    sweep,
   );
 
-  if (sweep === 0 && dtheta > 0) {
-    dtheta -= 2 * PI;
-  } else if (sweep === 1 && dtheta < 0) {
-    dtheta += 2 * PI;
-  }
-
   // Convert into cubic bezier segments <= 90deg
-  const segments = Math.ceil(Math.abs((dtheta / PI) * 2));
+  const segments = countArcSegments(dtheta);
   const result = [];
   const mDelta = dtheta / segments;
   const mT =
@@ -172,35 +143,8 @@ const arcToSegments = (
   return result;
 };
 
-/**
- * @private
- * Calculate the angle between two vectors
- * @param ux u endpoint x
- * @param uy u endpoint y
- * @param vx v endpoint x
- * @param vy v endpoint y
- */
-const calcVectorAngle = (
-  ux: number,
-  uy: number,
-  vx: number,
-  vy: number,
-): TRadian => {
-  const ta = Math.atan2(uy, ux);
-  const tb = Math.atan2(vy, vx);
-  if (tb >= ta) {
-    return tb - ta;
-  } else {
-    return 2 * Math.PI - (ta - tb);
-  }
-};
-
 // functions for the Cubic beizer
 // taken from: https://github.com/konvajs/konva/blob/7.0.5/src/shapes/Path.ts#L350
-const CB1 = (t: number) => t ** 3;
-const CB2 = (t: number) => 3 * t ** 2 * (1 - t);
-const CB3 = (t: number) => 3 * t * (1 - t) ** 2;
-const CB4 = (t: number) => (1 - t) ** 3;
 
 /**
  * Calculate bounding box of a cubic Bezier curve
@@ -438,8 +382,8 @@ export const makePathSimpler = (path: TComplexPathData): TSimplePathData => {
         // would be sScC but since we are swapping sSc for C, we check just that.
         if (previous === 'C') {
           // calculate reflection of previous control points
-          controlX = 2 * x - controlX;
-          controlY = 2 * y - controlY;
+          controlX = reflect(x, controlX);
+          controlY = reflect(y, controlY);
         } else {
           // If there is no previous command or if the previous command was not a C, c, S, or s,
           // the control point is coincident with the current point
@@ -474,8 +418,8 @@ export const makePathSimpler = (path: TComplexPathData): TSimplePathData => {
       case 'T':
         if (previous === 'Q') {
           // calculate reflection of previous control point
-          controlX = 2 * x - controlX;
-          controlY = 2 * y - controlY;
+          controlX = reflect(x, controlX);
+          controlY = reflect(y, controlY);
         } else {
           // If there is no previous command or if the previous command was not a Q, q, T or t,
           // assume the control point is coincident with the current point
@@ -513,22 +457,6 @@ export const makePathSimpler = (path: TComplexPathData): TSimplePathData => {
   return destinationPath;
 };
 
-// todo verify if we can just use the point class here
-/**
- * Calc length from point x1,y1 to x2,y2
- * @param {number} x1 starting point x
- * @param {number} y1 starting point y
- * @param {number} x2 starting point x
- * @param {number} y2 starting point y
- * @return {number} length of segment
- */
-const calcLineLength = (
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-): number => Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-
 /**
  * Get an iterator that takes a percentage and returns a point
  * @param {number} begx
@@ -561,10 +489,6 @@ const getPointOnCubicBezierIterator =
       endy * c1 + cp2y * c2 + cp1y * c3 + begy * c4,
     );
   };
-
-const QB1 = (t: number) => t ** 2;
-const QB2 = (t: number) => 2 * t * (1 - t);
-const QB3 = (t: number) => (1 - t) ** 2;
 
 const getTangentCubicIterator =
   (
@@ -935,8 +859,8 @@ export const getSmoothPathFromPoints = (
   const manyPoints = len > 2;
 
   if (manyPoints) {
-    multSignX = points[2].x < p2.x ? -1 : points[2].x === p2.x ? 0 : 1;
-    multSignY = points[2].y < p2.y ? -1 : points[2].y === p2.y ? 0 : 1;
+    multSignX = directionFrom(points[2].x, p2.x);
+    multSignY = directionFrom(points[2].y, p2.y);
   }
   path.push([
     'M',
@@ -958,8 +882,8 @@ export const getSmoothPathFromPoints = (
     }
   }
   if (manyPoints) {
-    multSignX = p1.x > points[i - 2].x ? 1 : p1.x === points[i - 2].x ? 0 : -1;
-    multSignY = p1.y > points[i - 2].y ? 1 : p1.y === points[i - 2].y ? 0 : -1;
+    multSignX = directionFrom(p1.x, points[i - 2].x);
+    multSignY = directionFrom(p1.y, points[i - 2].y);
   }
   path.push([
     'L',

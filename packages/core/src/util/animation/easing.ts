@@ -4,6 +4,7 @@
  */
 
 import { twoMathPi, halfPI } from '../../constants';
+import { timeProgress } from './progress';
 import type { TEasingFunction } from './types';
 
 const normalize = (a: number, c: number, p: number, s: number) => {
@@ -32,15 +33,34 @@ const elastic = (
 
 /**
  * Default sinusoidal easing
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Math.abs(c) <= 1e9
+ * @ensures still: c !== 0 || result === b
  */
-export const defaultEasing: TEasingFunction = (t, b, c, d) =>
-  -c * Math.cos((t / d) * halfPI) + c + b;
+export const defaultEasing: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  const p = Math.cos(x * halfPI);
+  /** @assert p >= -1 && p <= 1 */
+  const q = -c * p + c;
+  /** @assert c !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Cubic easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInCubic: TEasingFunction = (t, b, c, d) =>
-  c * (t / d) ** 3 + b;
+export const easeInCubic: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = Math.pow(x, 3);
+  /** @assert t !== 0 || p === 0 */
+  const q = c * p;
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Cubic easing out
@@ -50,20 +70,39 @@ export const easeOutCubic: TEasingFunction = (t, b, c, d) =>
 
 /**
  * Cubic easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInOutCubic: TEasingFunction = (t, b, c, d) => {
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * t ** 3 + b;
+  const x = timeProgress(t, d / 2);
+  /** @assert t !== 0 || x === 0 */
+  if (x < 1) {
+    const p = Math.pow(x, 3);
+    /** @assert t !== 0 || p === 0 */
+    const q = (c / 2) * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
   }
-  return (c / 2) * ((t - 2) ** 3 + 2) + b;
+  /** @assert t !== 0 */
+  return (c / 2) * (Math.pow(x - 2, 3) + 2) + b;
 };
 
 /**
  * Quartic easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInQuart: TEasingFunction = (t, b, c, d) =>
-  c * (t /= d) * t ** 3 + b;
+export const easeInQuart: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = c * x;
+  /** @assert t !== 0 || p === 0 */
+  const q = p * Math.pow(x, 3);
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Quartic easing out
@@ -73,20 +112,40 @@ export const easeOutQuart: TEasingFunction = (t, b, c, d) =>
 
 /**
  * Quartic easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInOutQuart: TEasingFunction = (t, b, c, d) => {
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * t ** 4 + b;
+  const x = timeProgress(t, d / 2);
+  /** @assert t !== 0 || x === 0 */
+  if (x < 1) {
+    const p = Math.pow(x, 4);
+    /** @assert t !== 0 || p === 0 */
+    const q = (c / 2) * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
   }
-  return (-c / 2) * ((t -= 2) * t ** 3 - 2) + b;
+  /** @assert t !== 0 */
+  const y = x - 2;
+  return (-c / 2) * (y * Math.pow(y, 3) - 2) + b;
 };
 
 /**
  * Quintic easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInQuint: TEasingFunction = (t, b, c, d) =>
-  c * (t / d) ** 5 + b;
+export const easeInQuint: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = Math.pow(x, 5);
+  /** @assert t !== 0 || p === 0 */
+  const q = c * p;
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Quintic easing out
@@ -96,47 +155,96 @@ export const easeOutQuint: TEasingFunction = (t, b, c, d) =>
 
 /**
  * Quintic easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInOutQuint: TEasingFunction = (t, b, c, d) => {
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * t ** 5 + b;
+  const x = timeProgress(t, d / 2);
+  /** @assert t !== 0 || x === 0 */
+  if (x < 1) {
+    const p = Math.pow(x, 5);
+    /** @assert t !== 0 || p === 0 */
+    const q = (c / 2) * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
   }
-  return (c / 2) * ((t - 2) ** 5 + 2) + b;
+  /** @assert t !== 0 */
+  return (c / 2) * (Math.pow(x - 2, 5) + 2) + b;
 };
 
 /**
  * Sinusoidal easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Math.abs(c) <= 1e9
+ * @ensures still: c !== 0 || result === b
  */
-export const easeInSine: TEasingFunction = (t, b, c, d) =>
-  -c * Math.cos((t / d) * halfPI) + c + b;
+export const easeInSine: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  const p = Math.cos(x * halfPI);
+  /** @assert p >= -1 && p <= 1 */
+  const q = -c * p + c;
+  /** @assert c !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Sinusoidal easing out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeOutSine: TEasingFunction = (t, b, c, d) =>
-  c * Math.sin((t / d) * halfPI) + b;
+export const easeOutSine: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = Math.sin(x * halfPI);
+  /** @assert t !== 0 || p === 0 */
+  const q = c * p;
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Sinusoidal easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInOutSine: TEasingFunction = (t, b, c, d) =>
-  (-c / 2) * (Math.cos((Math.PI * t) / d) - 1) + b;
+export const easeInOutSine: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(Math.PI * t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = Math.cos(x) - 1;
+  /** @assert t !== 0 || p === 0 */
+  const q = (-c / 2) * p;
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Exponential easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInExpo: TEasingFunction = (t, b, c, d) =>
-  t === 0 ? b : c * 2 ** (10 * (t / d - 1)) + b;
+  t === 0 ? b : c * Math.pow(2, 10 * (timeProgress(t, d) - 1)) + b;
 
 /**
  * Exponential easing out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
+ * @ensures end: t !== d || result === b + c
  */
 export const easeOutExpo: TEasingFunction = (t, b, c, d) =>
-  t === d ? b + c : c * -(2 ** ((-10 * t) / d) + 1) + b;
+  t === d ? b + c : c * -(Math.pow(2, -timeProgress(10 * t, d)) + 1) + b;
 
 /**
  * Exponential easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
+ * @ensures end: t !== d || result === b + c
  */
 export const easeInOutExpo: TEasingFunction = (t, b, c, d) => {
   if (t === 0) {
@@ -145,11 +253,11 @@ export const easeInOutExpo: TEasingFunction = (t, b, c, d) => {
   if (t === d) {
     return b + c;
   }
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * 2 ** (10 * (t - 1)) + b;
+  const x = timeProgress(t, d / 2);
+  if (x < 1) {
+    return (c / 2) * Math.pow(2, 10 * (x - 1)) + b;
   }
-  return (c / 2) * -(2 ** (-10 * (t - 1)) + 2) + b;
+  return (c / 2) * -(Math.pow(2, -10 * (x - 1)) + 2) + b;
 };
 
 /**
@@ -254,9 +362,20 @@ export const easeInOutElastic: TEasingFunction = (t, b, c, d) => {
 
 /**
  * Backwards easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @requires Number.isFinite(s) && Math.abs(s) <= 1e6
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInBack: TEasingFunction = (t, b, c, d, s = 1.70158) =>
-  c * (t /= d) * t * ((s + 1) * t - s) + b;
+export const easeInBack: TEasingFunction = (t, b, c, d, s = 1.70158) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = c * x * x;
+  /** @assert t !== 0 || p === 0 */
+  const q = p * ((s + 1) * x - s);
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Backwards easing out
@@ -266,27 +385,54 @@ export const easeOutBack: TEasingFunction = (t, b, c, d, s = 1.70158) =>
 
 /**
  * Backwards easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @requires Number.isFinite(s) && Math.abs(s) <= 1e6
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInOutBack: TEasingFunction = (t, b, c, d, s = 1.70158) => {
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * (t * t * (((s *= 1.525) + 1) * t - s)) + b;
+  const x = timeProgress(t, d / 2);
+  /** @assert t !== 0 || x === 0 */
+  s *= 1.525;
+  if (x < 1) {
+    const p = x * x * ((s + 1) * x - s);
+    /** @assert t !== 0 || p === 0 */
+    const q = (c / 2) * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
   }
-  return (c / 2) * ((t -= 2) * t * (((s *= 1.525) + 1) * t + s) + 2) + b;
+  /** @assert t !== 0 */
+  const y = x - 2;
+  return (c / 2) * (y * y * ((s + 1) * y + s) + 2) + b;
 };
 
 /**
  * Bouncing easing out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeOutBounce: TEasingFunction = (t, b, c, d) => {
-  if ((t /= d) < 1 / 2.75) {
-    return c * (7.5625 * t * t) + b;
-  } else if (t < 2 / 2.75) {
-    return c * (7.5625 * (t -= 1.5 / 2.75) * t + 0.75) + b;
-  } else if (t < 2.5 / 2.75) {
-    return c * (7.5625 * (t -= 2.25 / 2.75) * t + 0.9375) + b;
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  if (x < 1 / 2.75) {
+    const p = 7.5625 * x * x;
+    /** @assert t !== 0 || p === 0 */
+    const q = c * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
+  } else if (x < 2 / 2.75) {
+    /** @assert t !== 0 */
+    const y = x - 1.5 / 2.75;
+    return c * (7.5625 * y * y + 0.75) + b;
+  } else if (x < 2.5 / 2.75) {
+    /** @assert t !== 0 */
+    const y = x - 2.25 / 2.75;
+    return c * (7.5625 * y * y + 0.9375) + b;
   } else {
-    return c * (7.5625 * (t -= 2.625 / 2.75) * t + 0.984375) + b;
+    /** @assert t !== 0 */
+    const y = x - 2.625 / 2.75;
+    return c * (7.5625 * y * y + 0.984375) + b;
   }
 };
 
@@ -306,22 +452,53 @@ export const easeInOutBounce: TEasingFunction = (t, b, c, d) =>
 
 /**
  * Quadratic easing in
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeInQuad: TEasingFunction = (t, b, c, d) => c * (t /= d) * t + b;
+export const easeInQuad: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = c * x;
+  /** @assert t !== 0 || p === 0 */
+  const q = p * x;
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Quadratic easing out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
-export const easeOutQuad: TEasingFunction = (t, b, c, d) =>
-  -c * (t /= d) * (t - 2) + b;
+export const easeOutQuad: TEasingFunction = (t, b, c, d) => {
+  const x = timeProgress(t, d);
+  /** @assert t !== 0 || x === 0 */
+  const p = -c * x;
+  /** @assert t !== 0 || p === 0 */
+  const q = p * (x - 2);
+  /** @assert t !== 0 || q === 0 */
+  return q + b;
+};
 
 /**
  * Quadratic easing in and out
+ * @requires 0 <= t && t <= d && 1 <= d && d <= 1e9
+ * @requires Number.isFinite(b) && Number.isFinite(c)
+ * @ensures start: t !== 0 || result === b
  */
 export const easeInOutQuad: TEasingFunction = (t, b, c, d) => {
-  t /= d / 2;
-  if (t < 1) {
-    return (c / 2) * t ** 2 + b;
+  const x = timeProgress(t, d / 2);
+  /** @assert t !== 0 || x === 0 */
+  if (x < 1) {
+    const p = Math.pow(x, 2);
+    /** @assert t !== 0 || p === 0 */
+    const q = (c / 2) * p;
+    /** @assert t !== 0 || q === 0 */
+    return q + b;
   }
-  return (-c / 2) * (--t * (t - 2) - 1) + b;
+  /** @assert t !== 0 */
+  const y = x - 1;
+  return (-c / 2) * (y * (y - 2) - 1) + b;
 };

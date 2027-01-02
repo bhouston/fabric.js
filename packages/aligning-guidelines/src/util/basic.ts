@@ -1,9 +1,8 @@
 import type { FabricObject, Point } from '@fabricjs/core';
 import type { PointMap } from '../typedefs';
+import { getDistance } from './distance';
 
-export function getDistance(a: number, b: number) {
-  return Math.abs(a - b);
-}
+export { getDistance };
 
 export function getDistanceList(point: Point, list: Point[], type: 'x' | 'y') {
   let dis = Infinity;

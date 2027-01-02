@@ -3,6 +3,7 @@ import type { Point } from '../Point';
 import type { Shadow } from '../Shadow';
 import type { Canvas } from '../canvas/Canvas';
 import type { TBrushEventData } from './typedefs';
+import { isOutside } from './calc';
 
 /**
  * @see {@link http://fabric5.fabricjs.com/freedrawing|Freedrawing demo}
@@ -145,11 +146,6 @@ export abstract class BaseBrush {
    */
   protected _isOutSideCanvas(pointer: Point) {
     const { x, y } = pointer.transform(this.canvas.viewportTransform);
-    return (
-      x < 0 ||
-      x > this.canvas.getWidth() ||
-      y < 0 ||
-      y > this.canvas.getHeight()
-    );
+    return isOutside(x, y, this.canvas.getWidth(), this.canvas.getHeight());
   }
 }

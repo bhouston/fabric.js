@@ -1,5 +1,6 @@
 import { config } from '../config';
-import { CENTER, VERSION } from '../constants';
+import { CENTER } from '../constants';
+import { VERSION } from '../version';
 import type { CanvasEvents, StaticCanvasEvents } from '../EventTypeDefs';
 import type { Gradient } from '../gradient/Gradient';
 import { createCollectionMixin, isCollection } from '../Collection';

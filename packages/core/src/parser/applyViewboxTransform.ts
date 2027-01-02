@@ -6,10 +6,10 @@ import {
 import {
   parsePreserveAspectRatioAttribute,
   parseUnit,
-  type MinMidMax,
 } from '../util/misc/svgParsing';
 import { NONE } from '../constants';
 import { isPercent } from './percent';
+import { alignOffset } from './calc';
 
 export type ParsedViewboxTransform = Partial<{
   x: number;
@@ -27,9 +27,6 @@ function parseLength(value: string, reference?: number) {
     ? (parseFloat(value) * reference) / 100
     : parseUnit(value);
 }
-
-const align = (mode: MinMidMax, extra: number) =>
-  mode === 'Min' ? 0 : mode === 'Mid' ? extra / 2 : extra;
 
 /**
  * Apply the viewport translation and viewBox transform to the element's content.
@@ -93,8 +90,8 @@ export function applyViewboxTransform(
       } else if (meetOrSlice === 'slice') {
         scaleX = scaleY = Math.max(scaleX, scaleY);
       }
-      widthDiff = align(alignX, width - viewBoxWidth * scaleX);
-      heightDiff = align(alignY, height - viewBoxHeight * scaleY);
+      widthDiff = alignOffset(alignX, width - viewBoxWidth * scaleX);
+      heightDiff = alignOffset(alignY, height - viewBoxHeight * scaleY);
     }
     if (
       scaleX !== 1 ||

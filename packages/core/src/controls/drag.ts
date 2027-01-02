@@ -2,6 +2,7 @@ import type { TransformActionHandler } from '../EventTypeDefs';
 import { LEFT, TOP, MOVING } from '../constants';
 import { fireEvent } from './fireEvent';
 import { commonEventInfo, isLocked } from './util';
+import { movesOnAxis } from './calc';
 
 /**
  * Action handler
@@ -21,8 +22,16 @@ export const dragHandler: TransformActionHandler = (
   const { target, offsetX, offsetY } = transform;
   const newLeft = x - offsetX;
   const newTop = y - offsetY;
-  const moveX = !isLocked(target, 'lockMovementX') && target.left !== newLeft;
-  const moveY = !isLocked(target, 'lockMovementY') && target.top !== newTop;
+  const moveX = movesOnAxis(
+    isLocked(target, 'lockMovementX'),
+    target.left,
+    newLeft,
+  );
+  const moveY = movesOnAxis(
+    isLocked(target, 'lockMovementY'),
+    target.top,
+    newTop,
+  );
   moveX && target.set(LEFT, newLeft);
   moveY && target.set(TOP, newTop);
   if (moveX || moveY) {

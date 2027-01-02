@@ -7,6 +7,7 @@ import type {
 import { isWebGLPipelineState } from './utils';
 import { classRegistry } from '../ClassRegistry';
 import { fragmentSource } from './shaders/blur';
+import { blurScaleOf, clampOffset } from './calc';
 
 type BlurOwnProps = {
   blur: number;
@@ -95,13 +96,8 @@ export class Blur extends BaseFilter<'Blur', BlurOwnProps> {
         const percent = j / samples;
         const distance = Math.floor(blurValue * percent) * 4;
         const weight = 1 - Math.abs(percent);
-        let sampledPixel = i + distance; // + pixelOffset;
+        const sampledPixel = clampOffset(i + distance, minIRow, maxIRow);
         // try to implement edge mirroring
-        if (sampledPixel < minIRow) {
-          sampledPixel = minIRow;
-        } else if (sampledPixel > maxIRow) {
-          sampledPixel = maxIRow;
-        }
         const localAlpha = data[sampledPixel + 3] * weight;
         r += data[sampledPixel] * localAlpha;
         g += data[sampledPixel + 1] * localAlpha;
@@ -136,13 +132,8 @@ export class Blur extends BaseFilter<'Blur', BlurOwnProps> {
         const percent = j / samples;
         const distance = Math.floor(blurValue * percent) * bytesInRow;
         const weight = 1 - Math.abs(percent);
-        let sampledPixel = i + distance; // + pixelOffset;
+        const sampledPixel = clampOffset(i + distance, minIRow, maxIRow);
         // try to implement edge mirroring
-        if (sampledPixel < minIRow) {
-          sampledPixel = minIRow;
-        } else if (sampledPixel > maxIRow) {
-          sampledPixel = maxIRow;
-        }
         const localAlpha = imageData[sampledPixel + 3] * weight;
         r += imageData[sampledPixel] * localAlpha;
         g += imageData[sampledPixel + 1] * localAlpha;
@@ -176,18 +167,7 @@ export class Blur extends BaseFilter<'Blur', BlurOwnProps> {
   }
 
   getBlurValue(): number {
-    let blurScale = 1;
-    const { horizontal, aspectRatio } = this;
-    if (horizontal) {
-      if (aspectRatio > 1) {
-        // image is wide, i want to shrink radius horizontal
-        blurScale = 1 / aspectRatio;
-      }
-    } else if (aspectRatio < 1) {
-      // image is tall, i want to shrink radius vertical
-      blurScale = aspectRatio;
-    }
-    return blurScale * this.blur * 0.12;
+    return blurScaleOf(this.horizontal, this.aspectRatio) * this.blur * 0.12;
   }
 
   /**
