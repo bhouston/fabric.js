@@ -95,7 +95,7 @@
     "rolldown": "1.3.4",
     "typedoc": "catalog:",
     "typescript": "catalog:",
-    "verifyscript": "0.0.22",
+    "verifyscript": "0.0.26",
     "vitest": "5.1.2",
     "westures": "catalog:"
   },

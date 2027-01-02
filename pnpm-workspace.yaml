@@ -23,3 +23,9 @@ catalog:
   typedoc: 0.28.20
   typescript: 6.0.3
   westures: 1.1.1
+
+minimumReleaseAgeExclude:
+  - 'yargs-file-commands'
+  - '@clidoc/*'
+  - '@verifyscript/*'
+  - 'verifyscript'
