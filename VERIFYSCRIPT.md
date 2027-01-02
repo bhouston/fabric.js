@@ -1,13 +1,13 @@
 # VerifyScript contracts
 
-This branch adds [VerifyScript](https://verifyscript.org) contracts to the calculations of Fabric.js. VerifyScript proves them for all inputs that meet the `@requires` clauses.
+This branch adds [VerifyScript](https://verifyscript.org) contracts to the calculations of Fabric.js. The check uses the stated preconditions.
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm verify
 ```
 
-The expected result is 184 verified functions and no diagnostics. The check takes about ten minutes.
+The batch review verified all 184 tracked contracts. The root `verify.config.js` selects the project for both `pnpm verify` and the CLI.
 
 `verifyscript.tsconfig.json` lists the files with contracts. They cover:
 
